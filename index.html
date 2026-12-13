@@ -311,6 +311,7 @@
           <option value="jpeg">🖼️ JPEG (Universal image)</option>
           <option value="mp4">🎬 MP4 (H.264 Universal)</option>
           <option value="hevc">💎 MP4 HEVC (H.265 NVENC · -50% MB)</option>
+          <option value="hevc_10bit">🌈 MP4 HEVC 10-bit (Cinema Zero-Banding · main10)</option>
           <option value="av1_mp4">🚀 MP4 AV1 (NVENC · RTX 40xx+)</option>
           <option value="webm">🚀 WebM (VP9 video)</option>
         </select>
@@ -412,6 +413,7 @@
         <select id="convFormat">
           <option value="mp4" selected>🎬 MP4 (H.264)</option>
           <option value="hevc">💎 MP4 HEVC (H.265 NVENC)</option>
+          <option value="hevc_10bit">🌈 MP4 HEVC 10-bit (Cinema Zero-Banding · main10)</option>
           <option value="av1_mp4">🚀 MP4 AV1 (NVENC · RTX 40xx+)</option>
           <option value="webm">🌐 WebM (VP9)</option>
           <option value="gif">🎞️ Animated GIF</option>
@@ -502,6 +504,21 @@
             <option value="1.20">🔥 Ultra Edge · Máxima Definición (120%)</option>
           </select>
         </div>
+        <div class="control-card">
+          <div class="control-label">TEXTURA / ANTI-PLÁSTICO</div>
+          <select id="upskaletorTextureSelect">
+            <option value="0">🧼 Digital Limpio (Puro IA / Lanczos)</option>
+            <option value="1" selected>🎞️ Anti-Plástico Natural (HF + Micro-Textura)</option>
+            <option value="2">📽️ Grano Fílmico 35mm Analógico</option>
+          </select>
+        </div>
+        <div class="control-card">
+          <div class="control-label">PROFUNDIDAD COLOR</div>
+          <select id="upskaletorBitDepthSelect">
+            <option value="8bit" selected>📺 8-bit Estándar (yuv420p)</option>
+            <option value="10bit">🌈 10-bit Master Cinema (HEVC main10)</option>
+          </select>
+        </div>
         <div class="control-card" style="display:flex; flex-direction:column; justify-content:flex-end">
           <button class="btn btn-primary" style="width:100%; background:linear-gradient(135deg, var(--violet) 0%, #6D28D9 100%)" id="btnUpscaleNow">🚀 START UPSKALETOR</button>
           <button class="btn btn-secondary" id="btnUpscalePreview2s" type="button" style="width:100%; margin-top:8px" title="Procesa solo una muestra de 2 segundos y ábrela en el Inspector A/B antes del render completo">👁️ PREVIEW 2s EN INSPECTOR</button>
@@ -570,7 +587,7 @@
             <option value="transparent" selected>🏁 Transparente Alpha (PNG / WebM VP9)</option>
             <option value="prores">🎞️ Apple ProRes 4444 Alpha (.mov NLE)</option>
             <option value="greenscreen">🟩 Green Screen Studio #00FF00 (.mp4)</option>
-            <option value="bokeh">📷 Bokeh Retrato DSLR (Desenfoque fondo)</option>
+            <option value="bokeh">📷 Bokeh Óptico 3D · Depth Anything V2 (85mm f/1.4)</option>
             <option value="solid">🎨 Color Sólido de Estudio</option>
             <option value="custom_image">🖼️ Imagen Personalizada</option>
           </select>
@@ -634,6 +651,10 @@
         <div class="bg-subitem" id="bgHarmonizeWrap" style="display:none" title="Adapta temperatura, exposición y contraste del sujeto al fondo destino (Lab)">
           <label for="bgHarmonizeRange">🎨 ARMONIZAR COLOR (<span id="bgHarmonizeVal">35</span>%)</label>
           <input type="range" id="bgHarmonizeRange" min="0" max="100" step="5" value="35" class="gain-fader" style="width:120px">
+        </div>
+        <div class="bg-subitem" id="bgContactShadowWrap" style="display:none" title="Proyecta una sombra de apoyo suave bajo los pies/base del sujeto">
+          <label for="bgContactShadowRange">🌑 SOMBRA DE CONTACTO (<span id="bgContactShadowVal">25</span>%)</label>
+          <input type="range" id="bgContactShadowRange" min="0" max="100" step="5" value="25" class="gain-fader" style="width:120px">
         </div>
       </div>
 

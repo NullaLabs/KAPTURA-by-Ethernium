@@ -103,6 +103,8 @@ async function run() {
     assert.equal(health.port, port);
     assert.equal(health.version, fs.readFileSync(new URL("../VERSION", import.meta.url), "utf8").trim(), "Daemon /health version must match VERSION file");
     assert.equal(typeof health.capabilities.neuralAvailable, "boolean", "Daemon /health must report neuralAvailable capability");
+    assert.equal(typeof health.capabilities.encoders.nvencHevc10Bit, "boolean", "Daemon /health must report nvencHevc10Bit capability");
+    assert.equal(typeof health.capabilities.bgRemoval.depthAnything, "boolean", "Daemon /health must report depthAnything capability");
     assert.equal(health.capabilities && typeof health.capabilities.rifeAvailable, "boolean", "Daemon /health must report rifeAvailable capability");
     assert.equal(health.streaming && health.streaming.cancelEndpoint, "/cancel", "Daemon /health must expose /cancel endpoint");
     assert.equal(health.streaming && health.streaming.jobsEndpoint, "/jobs", "Daemon /health must expose /jobs endpoint");

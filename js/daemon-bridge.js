@@ -263,6 +263,7 @@
     if (opts.targetMB) headers['X-Kaptura-Target-MB'] = String(opts.targetMB);
     if (Number(opts.sharpen) > 0) headers['X-Kaptura-Sharpen'] = String(opts.sharpen);
     if (opts.cfr) headers['X-Kaptura-Cfr'] = '1';
+    if (Number(opts.filmGrain) > 0) headers['X-Kaptura-Film-Grain'] = String(Math.round(Number(opts.filmGrain)));
     if (Number(opts.startSec) > 0) headers['X-Kaptura-Start-Sec'] = String(opts.startSec);
     if (Number(opts.endSec) > 0) headers['X-Kaptura-End-Sec'] = String(opts.endSec);
     if (Number(opts.previewSec) > 0) headers['X-Kaptura-Preview-Sec'] = String(opts.previewSec);
@@ -606,6 +607,7 @@
     if (opts.width) headers['X-Kaptura-Width'] = String(opts.width);
     if (opts.height) headers['X-Kaptura-Height'] = String(opts.height);
     if (opts.codec) headers['X-Kaptura-Codec'] = String(opts.codec);
+    if (Number(opts.filmGrain) > 0) headers['X-Kaptura-Film-Grain'] = String(Math.round(Number(opts.filmGrain)));
     if (opts.denoise) headers['X-Kaptura-Denoise'] = 'true';
     if (opts.sharpen !== undefined && opts.sharpen !== null && Number.isFinite(Number(opts.sharpen))) {
       headers['X-Kaptura-Sharpen'] = String(opts.sharpen);
@@ -826,6 +828,7 @@
       'X-Kaptura-Bg-Precision': opts.precision === 'standard' ? 'standard' : 'max',
       'X-Kaptura-Bg-Light-Wrap': String(Math.round(Number(opts.lightWrap) || 0)),
       'X-Kaptura-Bg-Harmonize': String(Math.round(Number(opts.harmonize) || 0)),
+      'X-Kaptura-Bg-Contact-Shadow': String(Math.round(Number(opts.contactShadow) || 0)),
       'X-Kaptura-Task-Id': taskId,
     };
     if (opts.codec) headers['X-Kaptura-Codec'] = String(opts.codec);
@@ -878,7 +881,7 @@
           hasAlpha: Boolean(job.hasAlpha),
           engine: job.engine || (opts.engine || 'auto'),
           model: job.model || '',
-          scaleMode: `${job.engine === 'birefnet_hr' ? 'BiRefNet HR-Matting 2K CUDA FP16 + RGB GF + MLFE' : (job.engine === 'rvm_cuda' ? 'RVM ResNet50 CUDA FP16 + RGB GF' : (job.engine === 'birefnet' ? 'BiRefNet 1024px ONNX + RGB GF + MLFE' : (job.engine === 'rvm_onnx' ? 'RVM MobileNetV3 ONNX' : 'FFmpeg Chromakey+Despill GPU')))}`,
+          scaleMode: `${job.engine === 'birefnet_hr' ? 'BiRefNet HR-Matting 2K CUDA FP16 + RGB GF + MLFE' : (job.engine === 'rvm_cuda' ? 'RVM ResNet50 CUDA FP16 + RGB GF' : (job.engine === 'birefnet' ? 'BiRefNet 1024px ONNX + RGB GF + MLFE' : (job.engine === 'rvm_onnx' ? 'RVM MobileNetV3 ONNX' : 'FFmpeg Chromakey+Despill GPU')))}${job.depthBokeh ? ' + Depth 3D Bokeh' : ''}`,
           integrity: job.integrity || null,
           previewMode: Boolean(job.previewMode),
           previewSourceUrl: job.previewSourceDownloadUrl ? `${DAEMON_BASE}${job.previewSourceDownloadUrl}` : '',

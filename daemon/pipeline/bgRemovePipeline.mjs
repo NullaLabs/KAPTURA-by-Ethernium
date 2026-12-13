@@ -248,6 +248,7 @@ export async function removeBgTask({
   precision = "max",
   lightWrap = 0,
   harmonize = 0,
+  contactShadow = 0,
   taskId: providedTaskId = "",
   onProgress,
 }) {
@@ -415,7 +416,12 @@ export async function removeBgTask({
       "--precision", precision === "standard" ? "standard" : "max",
       "--light-wrap", String(Math.max(0, Math.min(100, Math.round(Number(lightWrap) || 0)))),
       "--harmonize", String(Math.max(0, Math.min(100, Math.round(Number(harmonize) || 0)))),
+      "--contact-shadow", String(Math.max(0, Math.min(100, Math.round(Number(contactShadow) || 0)))),
     ];
+    const useDepthModel = Boolean(backdrop === "bokeh" && bg.depthAnything && bg.depthAnythingDir && sel.pyBin === bg.cudaPython);
+    if (useDepthModel) {
+      pyArgs.push("--depth-model", bg.depthAnythingDir);
+    }
     if (bgImagePath && fs.existsSync(bgImagePath)) {
       pyArgs.push("--bg-image", bgImagePath);
     }
@@ -491,6 +497,8 @@ export async function removeBgTask({
       precision: precision === "standard" ? "standard" : "max",
       lightWrap: Number(lightWrap) || 0,
       harmonize: Number(harmonize) || 0,
+      contactShadow: Number(contactShadow) || 0,
+      depthBokeh: useDepthModel,
       backdrop,
       isImage,
       hasAlpha: backdrop === "transparent" || backdrop === "prores",

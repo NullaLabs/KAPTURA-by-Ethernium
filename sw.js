@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kaptura-studio-v3.2.1';
+const CACHE_NAME = 'kaptura-studio-v3.3.0';
 const STATIC_ASSETS = [
   './',
   './index.html',

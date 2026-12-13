@@ -23,7 +23,7 @@
     transparent:  { label: '🏁 Fondo Transparente Alpha (PNG / WebM VP9)', media: 'both' },
     prores:       { label: '🎞️ Apple ProRes 4444 Alpha (.mov Edición NLE)', media: 'video' },
     greenscreen:  { label: '🟩 Green Screen Studio #00FF00 (MP4 NLE)', media: 'video' },
-    bokeh:        { label: '📷 Bokeh Retrato DSLR (Fondo Desenfocado)', media: 'both' },
+    bokeh:        { label: '📷 Bokeh Óptico 3D · Depth Anything V2 (85mm f/1.4)', media: 'both' },
     solid:        { label: '🎨 Color Sólido Personalizado', media: 'both' },
     custom_image: { label: '🖼️ Imagen de Fondo Personalizada', media: 'both' },
   };

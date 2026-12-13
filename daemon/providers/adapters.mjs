@@ -141,10 +141,17 @@ export function resolveBgRuntimes(forceRefresh = false) {
     existsSync(join(birefnetHrCandidate, "birefnet.py"))
       ? birefnetHrCandidate
       : null;
+  const depthCandidate = modelsDir ? join(modelsDir, "Depth-Anything-V2-Small-hf") : null;
+  const depthAnythingDir =
+    depthCandidate &&
+    existsSync(join(depthCandidate, "model.safetensors")) &&
+    existsSync(join(depthCandidate, "config.json"))
+      ? depthCandidate
+      : null;
 
   let onnxPython = null;
   let cudaPython = null;
-  if (birefnetModel || birefnetHrDir || rvmTorchModel || rvmOnnxModel) {
+  if (birefnetModel || birefnetHrDir || depthAnythingDir || rvmTorchModel || rvmOnnxModel) {
     const pyCandidates = [
       process.env.ETHERNIUM_CUDA_PYTHON,
       process.env.ETHERNIUM_ONNX_PYTHON,
@@ -170,10 +177,12 @@ export function resolveBgRuntimes(forceRefresh = false) {
     cudaPython,
     birefnetModel,
     birefnetHrDir,
+    depthAnythingDir,
     rvmTorchModel,
     rvmOnnxModel,
     birefnet: Boolean(birefnetModel && onnxPython),
     birefnetHr: Boolean(birefnetHrDir && cudaPython),
+    depthAnything: Boolean(depthAnythingDir && cudaPython),
     rvmCuda: Boolean(rvmTorchModel && cudaPython),
     rvmOnnx: Boolean(rvmOnnxModel && onnxPython),
   };
@@ -196,6 +205,7 @@ export function getCompanionStatus() {
     bgRemoval: {
       birefnet: bg.birefnet,
       birefnetHr: bg.birefnetHr,
+      depthAnything: bg.depthAnything,
       rvmCuda: bg.rvmCuda,
       rvmOnnx: bg.rvmOnnx,
       chromaGpu: true,
