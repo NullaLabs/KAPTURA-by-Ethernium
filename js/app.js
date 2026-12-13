@@ -139,6 +139,10 @@
       if (!dh || !dh.online) return { locked: true, reason: 'DAEMON :3370' };
       if (!enc.nvencHevc && !enc.libx265) return { locked: true, reason: 'NO DISPONIBLE' };
     }
+    if (val === 'hevc_10bit') {
+      if (!dh || !dh.online) return { locked: true, reason: 'DAEMON :3370' };
+      if (!enc.nvencHevc10Bit && !enc.libx265) return { locked: true, reason: 'NO DISPONIBLE' };
+    }
     if (val === 'av1_mp4') {
       if (!dh || !dh.online) return { locked: true, reason: 'DAEMON :3370' };
       if (!enc.nvencAv1) return { locked: true, reason: 'REQUIERE RTX 40xx+' };
@@ -151,6 +155,7 @@
   }
 
   function daemonCodecParams(fmt) {
+    if (fmt === 'hevc_10bit') return { container: 'mp4', codec: 'hevc_10bit' };
     if (fmt === 'hevc') return { container: 'mp4', codec: 'hevc' };
     if (fmt === 'av1_mp4') return { container: 'mp4', codec: 'av1' };
     if (fmt === 'webm' || fmt === 'vp9') return { container: 'webm', codec: 'vp9' };
@@ -160,7 +165,7 @@
   function applyCompressorMediaMode(kind) {
     const fmtSel = $('compressorFormat');
     syncSelectLocks(fmtSel, (opt) => {
-      if (kind === 'image' && ['mp4', 'webm', 'hevc', 'av1_mp4'].includes(opt.value)) {
+      if (kind === 'image' && ['mp4', 'webm', 'hevc', 'hevc_10bit', 'av1_mp4'].includes(opt.value)) {
         return { locked: true, reason: 'SOLO VÍDEO' };
       }
       if (kind === 'video' && (opt.value === 'webp' || opt.value === 'jpeg')) {
@@ -193,6 +198,16 @@
     );
   }
 
+  function applyUpskaletorBitDepthLocks(kind) {
+    const bdSel = $('upskaletorBitDepthSelect');
+    if (!bdSel) return;
+    syncSelectLocks(bdSel, (opt) => {
+      if (opt.value !== '10bit') return { locked: false };
+      if (kind === 'image') return { locked: true, reason: 'SOLO VÍDEO' };
+      return codecCapabilityLock('hevc_10bit');
+    }, '8bit');
+  }
+
   function applyUpskaletorMediaMode(kind) {
     const profSel = $('upskaletorProfileSelect');
     const isImg = kind === 'image';
@@ -205,6 +220,7 @@
       if (!isImg && rule === 'image') return { locked: true, reason: 'SOLO IMAGEN' };
       return { locked: false };
     }, fallbackProf);
+    applyUpskaletorBitDepthLocks(kind);
     if (typeof updateUpskaletorProfileHint === 'function') updateUpskaletorProfileHint();
     setMediaModeBadge(
       'upskaletorMediaBadge',
@@ -288,6 +304,7 @@
         if (typeof updateUpskaletorProfileHint === 'function') updateUpskaletorProfileHint();
         if (typeof updateBgReadiness === 'function') updateBgReadiness(dh);
         applyConverterCodecLocks();
+        applyUpskaletorBitDepthLocks(upFile ? detectMediaKind(upFile) : 'video');
         applyCompressorMediaMode(compFile ? detectMediaKind(compFile) : 'video');
         if (typeof refreshVault === 'function') refreshVault();
         if (!el || !dh || !dh.online) return;
@@ -299,6 +316,9 @@
         }
         if (dh.rifeAvailable && !$('capRife')) {
           row.insertAdjacentHTML('beforeend', chip('RIFE v4.6 2×FPS', true, 'id="capRife"'));
+        }
+        if (dh.encoders && dh.encoders.nvencHevc10Bit && !$('capHevc10')) {
+          row.insertAdjacentHTML('beforeend', chip('HEVC 10-bit', true, 'id="capHevc10"'));
         }
         if (dh.bgRemoval && (dh.bgRemoval.birefnetHr || dh.bgRemoval.birefnet || dh.bgRemoval.rvmCuda || dh.bgRemoval.rvmOnnx) && !$('capBgMatte')) {
           const matteLabel = dh.bgRemoval.birefnetHr
@@ -1528,9 +1548,15 @@
       };
       const detailSelect = $('upskaletorDetailSelect');
       const sharpenVal = detailSelect ? Number(detailSelect.value) : undefined;
+      const textureSelect = $('upskaletorTextureSelect');
+      const filmGrainVal = textureSelect ? Number(textureSelect.value) : 0;
+      const bitDepthSelect = $('upskaletorBitDepthSelect');
+      const bitDepthVal = bitDepthSelect ? bitDepthSelect.value : '8bit';
       const result = await window.KapturaUpskaletor.run(fileObj, profile, engine, {
         caps,
         sharpen: sharpenVal,
+        filmGrain: filmGrainVal,
+        codec: (!isImgInput && bitDepthVal === '10bit') ? 'hevc_10bit' : undefined,
         previewSec: previewOnly && !isImgInput ? 2.0 : 0,
         previewStartSec,
         taskId: activeUpscaleTaskId,
@@ -1815,6 +1841,7 @@
     const bgr = (h && h.bgRemoval) || {};
     const items = [
       { label: 'BiRefNet 2K HR CUDA', on: Boolean(h && h.online && bgr.birefnetHr) },
+      { label: 'Depth 3D Bokeh CUDA', on: Boolean(h && h.online && bgr.depthAnything) },
       { label: 'BiRefNet 1024px ONNX', on: Boolean(h && h.online && bgr.birefnet) },
       { label: 'RVM ResNet50 RTX CUDA', on: Boolean(h && h.online && bgr.rvmCuda) },
       { label: 'RGB Guided + MLFE Anti-Halo', on: Boolean(h && h.online && (bgr.birefnetHr || bgr.birefnet || bgr.rvmCuda || bgr.rvmOnnx)) },
@@ -1831,18 +1858,20 @@
     const showImg = bd === 'custom_image';
     const showChroma = eng === 'chroma';
     const showComposite = showSolid || showBlur || showImg;
+    const showGround = showSolid || showImg;
     if ($('bgSolidColorWrap')) $('bgSolidColorWrap').style.display = showSolid ? 'flex' : 'none';
     if ($('bgBlurWrap')) $('bgBlurWrap').style.display = showBlur ? 'flex' : 'none';
     if ($('bgCustomImgWrap')) $('bgCustomImgWrap').style.display = showImg ? 'flex' : 'none';
     if ($('bgChromaWrap')) $('bgChromaWrap').style.display = showChroma ? 'flex' : 'none';
     if ($('bgLightWrapWrap')) $('bgLightWrapWrap').style.display = showComposite ? 'flex' : 'none';
     if ($('bgHarmonizeWrap')) $('bgHarmonizeWrap').style.display = showComposite ? 'flex' : 'none';
+    if ($('bgContactShadowWrap')) $('bgContactShadowWrap').style.display = showGround ? 'flex' : 'none';
     if ($('bgContextOptions')) {
       $('bgContextOptions').style.display = (showComposite || showChroma) ? 'flex' : 'none';
     }
   }
 
-  [['bgLightWrapRange', 'bgLightWrapVal'], ['bgHarmonizeRange', 'bgHarmonizeVal']].forEach(([rId, vId]) => {
+  [['bgLightWrapRange', 'bgLightWrapVal'], ['bgHarmonizeRange', 'bgHarmonizeVal'], ['bgContactShadowRange', 'bgContactShadowVal']].forEach(([rId, vId]) => {
     if ($(rId) && $(vId)) $(rId).addEventListener('input', () => { $(vId).textContent = $(rId).value; });
   });
 
@@ -1901,8 +1930,10 @@
     const blend = $('bgChromaBlend') ? Number($('bgChromaBlend').value) : 0.08;
     const precision = $('bgPrecisionSelect') ? $('bgPrecisionSelect').value : 'max';
     const isCompositeBd = backdrop === 'solid' || backdrop === 'bokeh' || backdrop === 'custom_image';
+    const isGroundBd = backdrop === 'solid' || backdrop === 'custom_image';
     const lightWrap = isCompositeBd && $('bgLightWrapRange') ? Number($('bgLightWrapRange').value) : 0;
     const harmonize = isCompositeBd && $('bgHarmonizeRange') ? Number($('bgHarmonizeRange').value) : 0;
+    const contactShadow = isGroundBd && $('bgContactShadowRange') ? Number($('bgContactShadowRange').value) : 0;
 
     if (backdrop === 'custom_image' && !bgCustomFile) {
       toast('Elige primero una imagen de fondo en 🖼️ ELEGIR IMAGEN DE FONDO.', 'error');
@@ -1958,6 +1989,7 @@
         precision,
         lightWrap,
         harmonize,
+        contactShadow,
         previewSec: previewOnly && !isImgInput ? 2.0 : 0,
         previewStartSec,
         taskId: activeBgTaskId,
@@ -2149,6 +2181,8 @@
       const res = await window.KapturaUpskaletor.run(file, prof, $('upskaletorEngineSelect') ? $('upskaletorEngineSelect').value : 'auto', {
         caps,
         sharpen: $('upskaletorDetailSelect') ? Number($('upskaletorDetailSelect').value) : undefined,
+        filmGrain: $('upskaletorTextureSelect') ? Number($('upskaletorTextureSelect').value) : 0,
+        codec: (!isImg && $('upskaletorBitDepthSelect') && $('upskaletorBitDepthSelect').value === '10bit') ? 'hevc_10bit' : undefined,
         onProgress,
         signal,
       });

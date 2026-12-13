@@ -1,6 +1,6 @@
 # 📹 KAPTURA by Ethernium
 
-> **CHRONO Capture Studio v3.2 · Real In-Browser Transcoding, BG Studio (BiRefNet + RVM CUDA), HEVC NVENC (`:3370`), Batch Queue & Forensic Optical Inspector**
+> **CHRONO Capture Studio v3.3 · Real In-Browser Transcoding, BG Studio 2K (BiRefNet HR + Depth Anything V2 3D Bokeh + RVM CUDA), HEVC 10-bit NVENC (`:3370`), Anti-Plastic Super-Resolution & Forensic Optical Inspector**
 
 [![Live Demo](https://img.shields.io/badge/Demo%20en%20Vivo-Abrir%20Studio-00f0ff?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nullalabs.github.io/KAPTURA-by-Ethernium/)
 [![Zero-Cost](https://img.shields.io/badge/Privacy-100%25%20Local--First-green?style=for-the-badge)](https://nullalabs.github.io/KAPTURA-by-Ethernium/)

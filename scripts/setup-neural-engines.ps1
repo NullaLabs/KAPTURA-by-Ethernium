@@ -163,6 +163,23 @@ if (-not $SkipMatting) {
             }
         }
     }
+    $daDir = Join-Path $mattingDir "Depth-Anything-V2-Small-hf"
+    New-Item -ItemType Directory -Force -Path $daDir | Out-Null
+    $daBase = "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/resolve/main"
+    foreach ($daFile in @("config.json", "preprocessor_config.json", "model.safetensors")) {
+        $dst = Join-Path $daDir $daFile
+        if ($Force -or -not (Test-Path $dst) -or ((Get-Item $dst).Length -lt 100)) {
+            $tmpFile = "$dst.part"
+            Write-Host "Downloading Depth-Anything-V2-Small-hf/$daFile..."
+            try {
+                Download-Artifact -Uri "$daBase/$daFile" -OutFile $tmpFile
+                Move-Item -LiteralPath $tmpFile -Destination $dst -Force
+            } catch {
+                Remove-Item -LiteralPath $tmpFile -Force -ErrorAction SilentlyContinue
+                throw
+            }
+        }
+    }
 }
 
 Write-Host "`nInstalled binary & model SHA-256 receipts:"

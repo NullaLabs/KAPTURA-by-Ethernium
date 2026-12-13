@@ -339,7 +339,26 @@ export async function encodeWithSafeFallback({
     return { ok: false, aborted: true, error: "Cancelled" };
   }
   if (res.code === 0 && fs.existsSync(outputPath)) {
-    return { ok: true, codec: primary.codec, hardwareAccelerated: primary.hardwareAccelerated, fallbackCpu: false };
+    return { ok: true, codec: primary.bitDepth === 10 ? `${primary.codec} (10-bit)` : primary.codec, bitDepth: primary.bitDepth || 8, hardwareAccelerated: primary.hardwareAccelerated, fallbackCpu: false };
+  }
+
+  if (primary.hardwareAccelerated && primary.bitDepth === 10 && primary.backend.encoders.libx265) {
+    const cpu10Args = [
+      ...progressFlags,
+      ...preArgs,
+      "-c:v", "libx265",
+      "-profile:v", "main10",
+      "-preset", quality === "fast" ? "veryfast" : "medium",
+      "-tag:v", "hvc1",
+      "-pix_fmt", "yuv420p10le",
+      ...(bitrateMbps > 0 ? ["-b:v", `${Math.max(150, Math.round(bitrateMbps * 1000))}k`] : ["-crf", "20"]),
+      "-movflags", "+faststart",
+      outputPath,
+    ];
+    const cpu10Res = await runFfmpegArgs(ffmpegPath, cpu10Args, { totalDurationSec, taskId });
+    if (cpu10Res.code === 0 && fs.existsSync(outputPath)) {
+      return { ok: true, codec: "libx265 (10-bit)", bitDepth: 10, hardwareAccelerated: false, fallbackCpu: true };
+    }
   }
 
   if (primary.hardwareAccelerated && primary.backend.encoders.libx264) {
@@ -443,6 +462,7 @@ export async function transcodeMediaTask({
   quality = "high",
   sharpen = 0,
   cfr = false,
+  filmGrain = 0,
   textOverlay = "",
   startSec = 0,
   endSec = 0,
@@ -578,6 +598,10 @@ export async function transcodeMediaTask({
       const ttf = resolveFontTtfPath();
       const fontArg = ttf ? `fontfile='${ttf.replace(/\\/g, "/").replace(/:/g, "\\:")}':` : "";
       filters.push(`drawtext=${fontArg}text='${escapeDrawtext(textOverlay)}':x=24:y=24:fontsize=20:fontcolor=0x00F0FF`);
+    }
+    const txGrainLvl = Math.max(0, Math.min(2, Math.round(Number(filmGrain) || 0)));
+    if (txGrainLvl > 0) {
+      filters.push(`noise=c0s=${txGrainLvl >= 2 ? 6.5 : 3.5}:c0f=t+u`);
     }
 
     const preArgs = ["-hide_banner", "-y"];
@@ -1125,6 +1149,7 @@ export async function upscaleAiTask({
   sharpen = null,
   quality = "high",
   codec = "auto",
+  filmGrain = 0,
   previewSec = 0,
   previewStartSec = 0,
   taskId: providedTaskId = "",
@@ -1214,6 +1239,7 @@ export async function upscaleAiTask({
       ];
       const runImgAttempt = (tileVal, threadsVal) => runProcessArgs(realEsrganPath, buildImgArgs(tileVal, threadsVal), binDir, {
         taskId,
+        stallTimeoutMs: 35_000,
         onOutputLine: (line) => {
           const m = /(\d+)[.,]\d+%/.exec(line);
           if (m && typeof onProgress === "function") {
@@ -1222,7 +1248,7 @@ export async function upscaleAiTask({
           }
         },
       });
-      let res = await runImgAttempt(256, "1:1:2");
+      let res = await runImgAttempt(256, "1:1:1");
       if (res.stalled && !res.aborted && !isTaskAborted(taskId)) {
         try { if (fs.existsSync(rawOut)) fs.unlinkSync(rawOut); } catch {}
         res = await runImgAttempt(128, "1:1:1");
@@ -1237,13 +1263,31 @@ export async function upscaleAiTask({
         return { success: false, status: "ai_failed", error: (res.stderr || "Real-ESRGAN image inference failed").slice(-500) };
       }
 
-      if ((width > 0 || denoise || casPostStrength > 0) && backend.available && backend.ffmpegPath) {
-        const filters = [];
-        if (denoise) filters.push("hqdn3d=1.2:1.2:4:4");
-        if (width > 0) filters.push(height > 0 ? `scale=${evenDim(width)}:${evenDim(height)}:flags=lanczos` : `scale=${evenDim(width)}:-2:flags=lanczos`);
-        if (casPostStrength > 0) filters.push(`cas=strength=${casPostStrength.toFixed(2)}`);
-        await runFfmpegArgs(backend.ffmpegPath, ["-hide_banner", "-y", "-i", rawOut, "-vf", filters.join(","), finalPath], { taskId });
-        if (isTaskAborted(taskId)) return { success: false, status: "cancelled", error: "Task cancelled by operator." };
+      const grainLvl = Math.max(0, Math.min(2, Math.round(Number(filmGrain) || 0)));
+      if ((width > 0 || denoise || casPostStrength > 0 || grainLvl > 0) && backend.available && backend.ffmpegPath) {
+        if (grainLvl > 0) {
+          const postChain = [];
+          if (denoise) postChain.push("hqdn3d=1.2:1.2:4:4");
+          if (width > 0) postChain.push(height > 0 ? `scale=${evenDim(width)}:${evenDim(height)}:flags=lanczos` : `scale=${evenDim(width)}:-2:flags=lanczos`);
+          if (casPostStrength > 0) postChain.push(`cas=strength=${casPostStrength.toFixed(2)}`);
+          const srMeta = await probeMediaMeta(backend.ffmpegPath, rawOut);
+          const refW = width > 0 ? evenDim(width) : evenDim(srMeta.width || 1024);
+          const refH = (width > 0 && height > 0) ? evenDim(height) : (width > 0 && srMeta.width > 0 ? evenDim(Math.round((srMeta.height * refW) / srMeta.width)) : evenDim(srMeta.height || 1024));
+          const hfOp = grainLvl >= 2 ? "0.26" : "0.18";
+          const noiseStr = grainLvl >= 2 ? "5.0" : "2.8";
+          const pre0 = postChain.length > 0 ? `[0:v]${postChain.join(",")},format=rgb24[sr];` : `[0:v]scale=${refW}:${refH}:flags=lanczos,format=rgb24[sr];`;
+          const fc = `${pre0}[1:v]scale=${refW}:${refH}:flags=lanczos,format=rgb24,split[base][blur];[blur]gblur=sigma=1.6[low];[base][low]blend=all_mode=grainextract[hf];[sr][hf]blend=all_mode=grainmerge:all_opacity=${hfOp},format=yuv444p,noise=c0s=${noiseStr}:c0f=u,format=rgb24[out]`;
+          const gfRes = await runFfmpegArgs(backend.ffmpegPath, ["-hide_banner", "-y", "-i", rawOut, "-i", stagedInput, "-filter_complex", fc, "-map", "[out]", "-frames:v", "1", finalPath], { taskId });
+          if (isTaskAborted(taskId)) return { success: false, status: "cancelled", error: "Task cancelled by operator." };
+          if (gfRes.code !== 0 || !fs.existsSync(finalPath)) fs.copyFileSync(rawOut, finalPath);
+        } else {
+          const filters = [];
+          if (denoise) filters.push("hqdn3d=1.2:1.2:4:4");
+          if (width > 0) filters.push(height > 0 ? `scale=${evenDim(width)}:${evenDim(height)}:flags=lanczos` : `scale=${evenDim(width)}:-2:flags=lanczos`);
+          if (casPostStrength > 0) filters.push(`cas=strength=${casPostStrength.toFixed(2)}`);
+          await runFfmpegArgs(backend.ffmpegPath, ["-hide_banner", "-y", "-i", rawOut, "-vf", filters.join(","), finalPath], { taskId });
+          if (isTaskAborted(taskId)) return { success: false, status: "cancelled", error: "Task cancelled by operator." };
+        }
       } else {
         fs.copyFileSync(rawOut, finalPath);
       }
@@ -1305,6 +1349,9 @@ export async function upscaleAiTask({
     const expectedFpsRatio = needsRife ? safeMult : 1;
     const targetFps = Math.round(sourceFps * expectedFpsRatio * 1000) / 1000;
 
+    const grainLvlVid = Math.max(0, Math.min(2, Math.round(Number(filmGrain) || 0)));
+    const grainFilterVid = grainLvlVid > 0 ? `noise=c0s=${grainLvlVid >= 2 ? 6.5 : 3.5}:c0f=t+u` : "";
+
     if (mode === "esrgan" && width > 0 && srcMeta.width >= width) {
       const outW = evenDim(srcMeta.width);
       const outH = evenDim(srcMeta.height);
@@ -1315,6 +1362,7 @@ export async function upscaleAiTask({
         vf.push(`unsharp=5:5:${lumaAmt}:5:5:0.0`);
         if (casPostStrength > 0) vf.push(`cas=strength=${casPostStrength.toFixed(2)}`);
       }
+      if (grainFilterVid) vf.push(grainFilterVid);
       const outputFile = `${taskId}.mp4`;
       const outputPath = path.join(outputDir, outputFile);
       const preArgs = ["-hide_banner", "-y", "-i", stagedInput, "-fps_mode", "cfr", "-map", "0:v:0", "-map", "0:a?", "-c:a", "copy"];
@@ -1624,6 +1672,9 @@ export async function upscaleAiTask({
       }
       if (casPostStrength > 0) {
         vfList.push(`cas=strength=${casPostStrength.toFixed(2)}`);
+      }
+      if (grainFilterVid) {
+        vfList.push(grainFilterVid);
       }
       const segEncArgs = [
         "-hide_banner", "-y", "-start_number", String(startNumber), "-framerate", String(targetFps),

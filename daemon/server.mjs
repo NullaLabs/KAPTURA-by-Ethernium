@@ -337,7 +337,7 @@ export function createKapturaDaemon({
     res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, POST, DELETE, OPTIONS");
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Content-Type, Range, Accept, X-Kaptura-Ext, X-Kaptura-Container, X-Kaptura-Codec, X-Kaptura-Width, X-Kaptura-Height, X-Kaptura-Fps, X-Kaptura-Bitrate, X-Kaptura-Target-MB, X-Kaptura-Quality, X-Kaptura-Sharpen, X-Kaptura-Cfr, X-Kaptura-Ai-Model, X-Kaptura-Scale, X-Kaptura-Denoise, X-Kaptura-Pipeline, X-Kaptura-Rife-Mult, X-Kaptura-Start-Sec, X-Kaptura-End-Sec, X-Kaptura-Preview-Sec, X-Kaptura-Preview-Start, X-Kaptura-Task-Id, X-Kaptura-Source-Export, X-Kaptura-Reencode, X-Kaptura-Async, X-Kaptura-Bg-Engine, X-Kaptura-Bg-Backdrop, X-Kaptura-Bg-Color, X-Kaptura-Bg-Blur, X-Kaptura-Bg-Edge, X-Kaptura-Bg-Decontaminate, X-Kaptura-Bg-Key-Color, X-Kaptura-Bg-Similarity, X-Kaptura-Bg-Blend, X-Kaptura-Bg-Image-Ref, X-Kaptura-Bg-Precision, X-Kaptura-Bg-Light-Wrap, X-Kaptura-Bg-Harmonize"
+      "Content-Type, Range, Accept, X-Kaptura-Ext, X-Kaptura-Container, X-Kaptura-Codec, X-Kaptura-Width, X-Kaptura-Height, X-Kaptura-Fps, X-Kaptura-Bitrate, X-Kaptura-Target-MB, X-Kaptura-Quality, X-Kaptura-Sharpen, X-Kaptura-Cfr, X-Kaptura-Ai-Model, X-Kaptura-Scale, X-Kaptura-Denoise, X-Kaptura-Pipeline, X-Kaptura-Rife-Mult, X-Kaptura-Start-Sec, X-Kaptura-End-Sec, X-Kaptura-Preview-Sec, X-Kaptura-Preview-Start, X-Kaptura-Task-Id, X-Kaptura-Source-Export, X-Kaptura-Reencode, X-Kaptura-Async, X-Kaptura-Bg-Engine, X-Kaptura-Bg-Backdrop, X-Kaptura-Bg-Color, X-Kaptura-Bg-Blur, X-Kaptura-Bg-Edge, X-Kaptura-Bg-Decontaminate, X-Kaptura-Bg-Key-Color, X-Kaptura-Bg-Similarity, X-Kaptura-Bg-Blend, X-Kaptura-Bg-Image-Ref, X-Kaptura-Bg-Precision, X-Kaptura-Bg-Light-Wrap, X-Kaptura-Bg-Harmonize, X-Kaptura-Bg-Contact-Shadow, X-Kaptura-Film-Grain"
     );
     res.setHeader(
       "Access-Control-Expose-Headers",
@@ -663,6 +663,7 @@ export function createKapturaDaemon({
         const endSec = Number(h["x-kaptura-end-sec"] || url.searchParams.get("endSec") || 0);
         const previewSec = Number(h["x-kaptura-preview-sec"] || url.searchParams.get("previewSec") || 0);
         const previewStartSec = Number(h["x-kaptura-preview-start"] || url.searchParams.get("previewStart") || 0);
+        const filmGrain = Number(h["x-kaptura-film-grain"] || url.searchParams.get("filmGrain") || 0);
 
         const taskParams = {
           inputPath,
@@ -679,6 +680,7 @@ export function createKapturaDaemon({
           quality,
           sharpen,
           cfr,
+          filmGrain,
           startSec,
           endSec,
           previewSec,
@@ -868,6 +870,7 @@ export function createKapturaDaemon({
           precision: String(h["x-kaptura-bg-precision"] || url.searchParams.get("precision") || "max"),
           lightWrap: Number(h["x-kaptura-bg-light-wrap"] || url.searchParams.get("lightWrap") || 0),
           harmonize: Number(h["x-kaptura-bg-harmonize"] || url.searchParams.get("harmonize") || 0),
+          contactShadow: Number(h["x-kaptura-bg-contact-shadow"] || url.searchParams.get("contactShadow") || 0),
           taskId,
           onProgress: emitProgressEvent,
         };
@@ -994,6 +997,7 @@ export function createKapturaDaemon({
         const sharpen = rawSharpen !== undefined && rawSharpen !== "" ? Number(rawSharpen) : null;
         const quality = String(h["x-kaptura-quality"] || url.searchParams.get("quality") || "high");
         const codec = String(h["x-kaptura-codec"] || url.searchParams.get("codec") || "auto");
+        const filmGrain = Number(h["x-kaptura-film-grain"] || url.searchParams.get("filmGrain") || 0);
         const previewSec = Number(h["x-kaptura-preview-sec"] || url.searchParams.get("previewSec") || 0);
         const previewStartSec = Number(h["x-kaptura-preview-start"] || url.searchParams.get("previewStart") || 0);
 
@@ -1012,6 +1016,7 @@ export function createKapturaDaemon({
           sharpen,
           quality,
           codec,
+          filmGrain,
           previewSec,
           previewStartSec,
           taskId,

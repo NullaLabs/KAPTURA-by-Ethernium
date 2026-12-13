@@ -249,7 +249,73 @@ def apply_light_wrap(comp_f32, alpha_f32, bg_u8, strength):
     return np.clip(out * 255.0, 0, 255)
 
 
-def compose_output_frame(rgb_u8, alpha_f32, backdrop, bg_color_rgb, blur_strength, custom_bg_rgb=None, fgr_u8=None, decontaminate=True, light_wrap=0, harmonize=0, state=None):
+def render_optical_depth_bokeh(rgb_u8, alpha_f32, blur_strength, depth_f32=None):
+    """Progressive 3D lens bokeh (85mm f/1.4 optical model) with gamma=2.4 specular highlight bloom."""
+    max_r = max(5, int(blur_strength) | 1)
+    lin = np.power(rgb_u8.astype(np.float32) / 255.0, 2.4)
+
+    if depth_f32 is None:
+        blurred = cv2.GaussianBlur(lin, (max_r, max_r), 0)
+        return np.clip(np.power(np.maximum(blurred, 0.0), 1.0 / 2.4) * 255.0, 0, 255).astype(np.uint8)
+
+    fg_mask = alpha_f32 > 0.75
+    z_focus = float(np.median(depth_f32[fg_mask])) if np.any(fg_mask) else 0.75
+    coc = np.clip(np.abs(depth_f32 - z_focus) / max(0.18, z_focus), 0.0, 1.0)
+    coc = coc * np.clip(1.0 - alpha_f32 * 0.85, 0.0, 1.0)
+    coc = cv2.GaussianBlur(coc.astype(np.float32), (7, 7), 0)
+
+    k1 = max(3, int(round(max_r * 0.25)) | 1)
+    k2 = max(5, int(round(max_r * 0.55)) | 1)
+    k3 = max(7, int(round(max_r * 0.90)) | 1)
+    k4 = max(9, int(round(max_r * 1.30)) | 1)
+
+    tiers = [
+        lin,
+        cv2.GaussianBlur(lin, (k1, k1), 0),
+        cv2.GaussianBlur(lin, (k2, k2), 0),
+        cv2.GaussianBlur(lin, (k3, k3), 0),
+        cv2.GaussianBlur(lin, (k4, k4), 0),
+    ]
+    t = coc * 4.0
+    idx = np.clip(np.floor(t).astype(np.int32), 0, 3)
+    frac = (t - idx)[..., None]
+    out_lin = np.zeros_like(lin)
+    for i in range(4):
+        sel = (idx == i)[..., None]
+        out_lin += np.where(sel, tiers[i] * (1.0 - frac) + tiers[i + 1] * frac, 0.0)
+    return np.clip(np.power(np.maximum(out_lin, 0.0), 1.0 / 2.4) * 255.0, 0, 255).astype(np.uint8)
+
+
+def apply_contact_shadow(bg_u8, alpha_f32, strength):
+    """Grounded studio contact shadow anchored beneath the lowest foot of the subject."""
+    s = max(0.0, min(1.0, float(strength) / 100.0))
+    if s <= 0.0:
+        return bg_u8
+    fg = alpha_f32 > 0.35
+    rows = np.where(fg.any(axis=1))[0]
+    cols = np.where(fg.any(axis=0))[0]
+    if len(rows) < 4 or len(cols) < 4:
+        return bg_u8
+    h, w = alpha_f32.shape
+    y_bot = int(rows[-1])
+    x_min, x_max = int(cols[0]), int(cols[-1])
+    foot_band_h = max(4, int(round((rows[-1] - rows[0]) * 0.08)))
+    foot_rows = alpha_f32[max(0, y_bot - foot_band_h): y_bot + 1, :]
+    foot_cols = np.where((foot_rows > 0.35).any(axis=0))[0]
+    cx = float(foot_cols.mean()) if len(foot_cols) > 0 else 0.5 * (x_min + x_max)
+    rx = max(8.0, 0.55 * (len(foot_cols) if len(foot_cols) > 4 else (x_max - x_min)))
+    ry = max(4.0, h * 0.032)
+    cy = min(h - 1.0, float(y_bot) + ry * 0.25)
+
+    yy, xx = np.ogrid[:h, :w]
+    dist2 = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
+    umbra = np.exp(-dist2 * 1.6).astype(np.float32) * (0.68 * s)
+    penumbra = np.exp(-dist2 * 0.45).astype(np.float32) * (0.28 * s)
+    shadow = np.clip(umbra + penumbra, 0.0, 0.82) * (1.0 - alpha_f32 * 0.85)
+    return np.clip(bg_u8.astype(np.float32) * (1.0 - shadow[..., None]), 0, 255).astype(np.uint8)
+
+
+def compose_output_frame(rgb_u8, alpha_f32, backdrop, bg_color_rgb, blur_strength, custom_bg_rgb=None, fgr_u8=None, decontaminate=True, light_wrap=0, harmonize=0, contact_shadow=0, depth_f32=None, state=None):
     fg = decontaminate_foreground(rgb_u8, alpha_f32, fgr_u8) if decontaminate else rgb_u8
     if backdrop in ("transparent", "prores"):
         a_u8 = np.clip(alpha_f32 * 255.0, 0, 255).astype(np.uint8)
@@ -261,12 +327,11 @@ def compose_output_frame(rgb_u8, alpha_f32, backdrop, bg_color_rgb, blur_strengt
     elif backdrop == "solid":
         bg = np.empty_like(fg)
         bg[:, :] = bg_color_rgb
+        bg = apply_contact_shadow(bg, alpha_f32, contact_shadow)
     elif backdrop == "custom_image" and custom_bg_rgb is not None:
-        bg = custom_bg_rgb
+        bg = apply_contact_shadow(custom_bg_rgb, alpha_f32, contact_shadow)
     else:
-        # Bokeh DSLR depth-of-field blur of original scene
-        k = max(5, int(blur_strength) | 1)
-        bg = cv2.GaussianBlur(rgb_u8, (k, k), 0)
+        bg = render_optical_depth_bokeh(rgb_u8, alpha_f32, blur_strength, depth_f32=depth_f32)
 
     # Greenscreen plates must stay neutral for NLE keying: never harmonize or wrap them
     if backdrop != "greenscreen":
@@ -303,10 +368,46 @@ def get_birefnet_hr(model_dir):
     return _MODEL_CACHE[key]
 
 
+def load_depth_anything_cuda(depth_dir):
+    import torch
+    from safetensors.torch import load_file
+    from transformers import DepthAnythingConfig, DepthAnythingForDepthEstimation
+
+    with open(os.path.join(depth_dir, "config.json"), "r", encoding="utf-8") as fh:
+        cfg_dict = json.load(fh)
+    cfg = DepthAnythingConfig(**cfg_dict)
+    model = DepthAnythingForDepthEstimation(cfg)
+    state = load_file(os.path.join(depth_dir, "model.safetensors"), device="cpu")
+    model.load_state_dict(state, strict=False)
+    model.eval().to("cuda").half()
+    return torch, model
+
+
+def get_depth_anything_cuda(depth_dir):
+    key = ("depth_anything", depth_dir)
+    if key not in _MODEL_CACHE:
+        _MODEL_CACHE[key] = load_depth_anything_cuda(depth_dir)
+    return _MODEL_CACHE[key]
+
+
+def infer_depth_map(torch_mod, depth_model, rgb_u8):
+    h, w = rgb_u8.shape[:2]
+    inp = cv2.resize(rgb_u8, (518, 518), interpolation=cv2.INTER_CUBIC)
+    mean = torch_mod.tensor([0.485, 0.456, 0.406], device="cuda", dtype=torch_mod.float16).view(1, 3, 1, 1)
+    std = torch_mod.tensor([0.229, 0.224, 0.225], device="cuda", dtype=torch_mod.float16).view(1, 3, 1, 1)
+    with torch_mod.no_grad():
+        x = torch_mod.from_numpy(np.ascontiguousarray(inp)).to("cuda", dtype=torch_mod.float16).permute(2, 0, 1).unsqueeze(0) / 255.0
+        x = (x - mean) / std
+        pred = depth_model(x).predicted_depth[0].float().cpu().numpy()
+    d_min, d_max = float(pred.min()), float(pred.max())
+    norm = (pred - d_min) / max(1e-6, d_max - d_min)
+    return cv2.resize(norm, (w, h), interpolation=cv2.INTER_CUBIC)
+
+
 def release_model_cache():
     torch_mod = None
     for key, val in list(_MODEL_CACHE.items()):
-        if key[0] == "birefnet_hr" and isinstance(val, tuple):
+        if key[0] in ("birefnet_hr", "depth_anything") and isinstance(val, tuple):
             torch_mod = val[0]
     _MODEL_CACHE.clear()
     if torch_mod is not None:
@@ -494,6 +595,16 @@ def run_image(args):
 
     emit({"stage": "BG_COMPOSITE", "progress": 82, "engine": args.engine})
     alpha = refine_alpha(raw_alpha, rgb, edge_refine=args.edge_refine, guided=True)
+    depth_f32 = None
+    depth_dir = getattr(args, "depth_model", "") or ""
+    if args.backdrop == "bokeh" and depth_dir and os.path.isdir(depth_dir):
+        try:
+            d_torch, d_model = get_depth_anything_cuda(depth_dir)
+            depth_f32 = infer_depth_map(d_torch, d_model, rgb)
+            if not _SERVE_MODE["on"]:
+                release_model_cache()
+        except Exception:
+            depth_f32 = None
     comp = compose_output_frame(
         rgb,
         alpha,
@@ -505,6 +616,8 @@ def run_image(args):
         decontaminate=bool(args.decontaminate),
         light_wrap=getattr(args, "light_wrap", 0),
         harmonize=getattr(args, "harmonize", 0),
+        contact_shadow=getattr(args, "contact_shadow", 0),
+        depth_f32=depth_f32,
     )
     if comp.shape[2] == 4:
         out_cv = cv2.cvtColor(comp, cv2.COLOR_RGBA2BGRA)
@@ -595,6 +708,16 @@ def run_video(args):
             onnx_rec = [np.zeros([1, 1, 1, 1], dtype=np.float32)] * 4
             onnx_ds = np.array([ds_val], dtype=np.float32)
 
+    depth_model = None
+    depth_dir = getattr(args, "depth_model", "") or ""
+    if args.backdrop == "bokeh" and depth_dir and os.path.isdir(depth_dir):
+        try:
+            d_torch, depth_model = load_depth_anything_cuda(depth_dir)
+            if torch_mod is None:
+                torch_mod = d_torch
+        except Exception:
+            depth_model = None
+
     dec_cmd = [
         args.ffmpeg, "-hide_banner", "-loglevel", "error", "-i", args.input,
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-vsync", "passthrough", "pipe:1",
@@ -656,6 +779,7 @@ def run_video(args):
                 fgr_u8 = np.clip(np.squeeze(fgr).transpose(1, 2, 0) * 255.0, 0, 255).astype(np.uint8)
 
             alpha = refine_alpha(alpha_raw, rgb, edge_refine=args.edge_refine, guided=True)
+            depth_f32 = infer_depth_map(torch_mod, depth_model, rgb) if depth_model is not None else None
             out_frame = compose_output_frame(
                 rgb,
                 alpha,
@@ -667,6 +791,8 @@ def run_video(args):
                 decontaminate=bool(args.decontaminate),
                 light_wrap=getattr(args, "light_wrap", 0),
                 harmonize=getattr(args, "harmonize", 0),
+                contact_shadow=getattr(args, "contact_shadow", 0),
+                depth_f32=depth_f32,
                 state=video_state,
             )
             enc_proc.stdin.write(out_frame.tobytes())
@@ -699,9 +825,9 @@ def run_video(args):
             pass
         dec_ret = dec_proc.wait(timeout=30)
         enc_ret = enc_proc.wait(timeout=120)
-        if (use_cuda or use_birefnet_hr) and torch_mod is not None:
+        if (use_cuda or use_birefnet_hr or depth_model is not None) and torch_mod is not None:
             try:
-                del torch_model, cuda_rec
+                del torch_model, depth_model, cuda_rec
                 torch_mod.cuda.empty_cache()
             except Exception:
                 pass
@@ -731,6 +857,8 @@ def build_parser():
     p.add_argument("--precision", default="max", choices=["standard", "max"])
     p.add_argument("--light-wrap", type=int, default=0)
     p.add_argument("--harmonize", type=int, default=0)
+    p.add_argument("--contact-shadow", type=int, default=0)
+    p.add_argument("--depth-model", default="")
     p.add_argument("--ffmpeg", default="ffmpeg")
     p.add_argument("--codec", default="h264_nvenc")
     p.add_argument("--fps", type=float, default=30.0)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.0
+
+- adds **3D Optical Depth Bokeh (`Depth-Anything-V2-Small-hf` CUDA FP16)** to BG STUDIO (`~33ms/frame` @ `518x518`), locking focal plane onto the subject and blending a 4-tier Circle-of-Confusion pyramid in linear light (`gamma=2.4`) for authentic specular highlight discs, plus grounded **Contact Shadow (`0–100%`)**;
+- adds resident **Warm GPU Worker (`bgWarmWorker.mjs` + `--serve`)**, **BiRefNet_HR-matting 2K (`2048x2048` CUDA FP16)** with mirror TTA, **3x3 RGB Color Guided Filter**, **Multi-Level Foreground Decontamination (MLFE)**, **Optical Light Wrap**, **Lab Photometric Harmonization**, and **Surgical Matte Brush (`js/matte-brush.js`)** with pure-alpha view and `400%` loupe;
+- adds **True 10-bit HEVC (`hevc_nvenc main10 p010le` / `libx265 yuv420p10le`)** hardware probing and encoding (`hevc_10bit`) plus **Anti-Plastic Frequency Recovery & Organic Film Grain** (`grainextract` + `grainmerge` high-frequency residual + calibrated monochrome micro-grain) in UPSKALETOR and V-CONVERTER.
+
 ## 3.2.0
 
 - adds **BG STUDIO (`#tab-bgremove`)** for studio-grade image and video background removal: **BiRefNet 1024px ONNX** + Guided Filter + foreground color decontamination for images, **RVM ResNet-50 CUDA FP16** (46–64 FPS @ 1080p) / **RVM MobileNetV3 ONNX** temporal video matting, FFmpeg **Chroma-Key + Despill GPU**, WebM VP9 Alpha (`yuva420p`), ProRes 4444 Alpha (`.mov`), DSLR Bokeh blur, solid color, or custom image compositing, plus an honest zero-install in-browser matte & chroma engine;

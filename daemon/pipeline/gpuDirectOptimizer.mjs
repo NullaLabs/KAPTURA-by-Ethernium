@@ -11,11 +11,11 @@ import { execFileSync, spawnSync } from "node:child_process";
 let cachedProbe = null;
 let cachedGpuTelemetry = { at: 0, data: null };
 
-function probeHardwareEncoder(ffmpegPath, encoderName) {
+function probeHardwareEncoder(ffmpegPath, encoderName, extraArgs = []) {
   try {
     const res = spawnSync(
       ffmpegPath,
-      ["-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=black:s=256x256:d=0.05", "-frames:v", "1", "-c:v", encoderName, "-f", "null", "-"],
+      ["-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=black:s=256x256:d=0.05", "-frames:v", "1", "-c:v", encoderName, ...extraArgs, "-f", "null", "-"],
       { encoding: "utf8", timeout: 2500, windowsHide: true }
     );
     return res.status === 0;
@@ -114,7 +114,7 @@ export function detectVideoBackend(forceRefresh = false) {
     cachedProbe = {
       available: false,
       ffmpegPath: null,
-      encoders: { nvencH264: false, nvencHevc: false, nvencAv1: false, amfH264: false, qsvH264: false, libx264: false, libx265: false, vp9: false, prores: false },
+      encoders: { nvencH264: false, nvencHevc: false, nvencHevc10Bit: false, nvencAv1: false, amfH264: false, qsvH264: false, libx264: false, libx265: false, vp9: false, prores: false },
       filters: { cas: false, psnr: false, ssim: false, libvmaf: false, minterpolate: false },
       preferredCodec: null,
       hardwareAccelerated: false,
@@ -150,6 +150,7 @@ export function detectVideoBackend(forceRefresh = false) {
   const encoders = {
     nvencH264: hasNvencH264Sym ? probeHardwareEncoder(ffmpegPath, "h264_nvenc") : false,
     nvencHevc: hasNvencHevcSym ? probeHardwareEncoder(ffmpegPath, "hevc_nvenc") : false,
+    nvencHevc10Bit: hasNvencHevcSym ? probeHardwareEncoder(ffmpegPath, "hevc_nvenc", ["-profile:v", "main10", "-pix_fmt", "p010le"]) : false,
     nvencAv1: hasNvencAv1Sym ? probeHardwareEncoder(ffmpegPath, "av1_nvenc") : false,
     amfH264: encoderText.includes("h264_amf"),
     qsvH264: encoderText.includes("h264_qsv"),
@@ -214,6 +215,23 @@ export function getOptimalGpuEncoderParams({ container = "mp4", codec = "auto", 
       if (targetKbps > 0) flags.push("-rc", "vbr", "-b:v", `${targetKbps}k`, "-maxrate", `${Math.round(targetKbps * 1.2)}k`, "-bufsize", `${targetKbps * 2}k`);
       else flags.push("-rc", "vbr", "-cq", isMaster ? "22" : "27", "-b:v", "0");
       return { codec: "av1_nvenc", gpuFlags: flags, hardwareAccelerated: true, backend };
+    }
+  }
+
+  if (reqCodec === "hevc_10bit" || reqCodec === "h265_10bit") {
+    if (backend.encoders.nvencHevc10Bit) {
+      const preset = isMaster ? "p5" : quality === "fast" ? "p1" : "p3";
+      const flags = ["-c:v", "hevc_nvenc", "-profile:v", "main10", "-preset", preset, "-tune", "hq", "-tag:v", "hvc1", "-pix_fmt", "p010le"];
+      if (targetKbps > 0) flags.push("-rc", "vbr", "-b:v", `${targetKbps}k`, "-maxrate", `${Math.round(targetKbps * 1.2)}k`, "-bufsize", `${targetKbps * 2}k`);
+      else flags.push("-rc", "vbr", "-cq", isMaster ? "19" : "22", "-b:v", "0");
+      return { codec: "hevc_nvenc", bitDepth: 10, gpuFlags: flags, hardwareAccelerated: true, backend };
+    }
+    if (backend.encoders.libx265) {
+      const crf = isMaster ? "18" : quality === "fast" ? "24" : "20";
+      const flags = ["-c:v", "libx265", "-profile:v", "main10", "-preset", quality === "fast" ? "veryfast" : "medium", "-tag:v", "hvc1", "-pix_fmt", "yuv420p10le"];
+      if (targetKbps > 0) flags.push("-b:v", `${targetKbps}k`, "-maxrate", `${Math.round(targetKbps * 1.2)}k`, "-bufsize", `${targetKbps * 2}k`);
+      else flags.push("-crf", crf);
+      return { codec: "libx265", bitDepth: 10, gpuFlags: flags, hardwareAccelerated: false, backend };
     }
   }
 
