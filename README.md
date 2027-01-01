@@ -1,4 +1,4 @@
-# 📹 KAPTURA by Ethernium
+# 📹 KAPTURA by Synkron
 
 > **CHRONO Capture Studio v3.3 · Real In-Browser Transcoding, BG Studio 2K (BiRefNet HR + Depth Anything V2 3D Bokeh + RVM CUDA), HEVC 10-bit NVENC (`:3370`), Anti-Plastic Super-Resolution & Forensic Optical Inspector**
 
