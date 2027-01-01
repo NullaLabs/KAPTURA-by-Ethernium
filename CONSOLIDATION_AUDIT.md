@@ -1,0 +1,37 @@
+# Consolidation Audit Log
+
+Append-only operational record. New findings and actions are appended chronologically; this file is not a release/version history.
+
+## 2027-01-01 — Public repository baseline and branding alignment
+
+### Scope and baseline
+- Repository: `NullaLabs/KAPTURA-by-Ethernium`
+- Default branch: `main`
+- Baseline commit before changes: `0eb5bbc6ea9006f4bd2109e8383fb887a7502e2b`
+- Recovery branch: `backup/pre-consolidation-2027-01-01/main`
+- Recovery branch was created from and verified against the exact baseline commit SHA.
+- The repository tree was inspected recursively: 86 entries; no duplicate Git blobs were found in the baseline tree.
+- CI and Pages deployment workflows were inspected. The latest observed CI and Pages runs on the baseline commit both completed successfully.
+
+### Findings
+- KAPTURA already has a coherent application structure: `css/`, `daemon/`, `docs/`, `fonts/`, `icons/`, `js/`, `scripts/`, and `tests/`.
+- Documentation, changelog, license, package metadata, and reproducible test/benchmark scripts are present.
+- CI uses GitHub-hosted `ubuntu-latest`; no self-hosted runner is configured in the inspected workflow.
+- The public README identified the product as “KAPTURA by Ethernium”. The requested public product identity is “KAPTURA by Synkron”.
+- The GitHub repository slug remains `KAPTURA-by-Ethernium` to avoid breaking existing links, integrations, Pages configuration, and references until a separate URL-migration assessment is complete.
+
+### Applied changes
+- Updated the README title to “KAPTURA by Synkron”.
+- No application source, daemon protocol, package name, manifest, deployment workflow, or binary assets were changed.
+- No repository rename, deployment, workflow dispatch, or runner execution was performed.
+
+### Validation
+- The README update was committed to `main`; commit: `9d2d8d9bba1fdb9fd8b20c3b33e5fd207320474e`.
+- A post-change tree and README verification is pending in this consolidation operation.
+- The existing CI workflow should run automatically for the new `main` commit. Its result must be inspected before describing this change as fully CI-validated.
+- The Pages workflow filters pushes by application/runtime paths; a README-only update is not expected to trigger a Pages deployment.
+
+### Open follow-ups
+- Review the full public README claims against benchmark artifacts and actual runtime capability boundaries.
+- Add/verify contribution and security policies where appropriate.
+- Decide whether the repository slug should be renamed only after all inbound links and deployment settings are inventoried.
