@@ -137,3 +137,10 @@ Workflow status refers to the exact commits shown, not automatically to later do
 - Replaced the verifier in full with a clean Windows PowerShell 5.1-compatible implementation. The final source is in `NullaLabs/NullaLabs` at immutable commit `e3606a3882039a705700d58d69cbda14ce8bb120`; the central `BACKUP_EXPORT.md` download instruction points to that commit.
 - The final script checks SHA-256, ZIP structure, manifest, mirror refs, `git fsck`, and compares the Git blob hash of every source-snapshot file with the captured `main` tree.
 - The final verifier is not yet executed. Do not treat the ZIPs as independently validated until it completes successfully.
+
+## 2027-01-01 — ASCII Windows PowerShell verifier correction
+
+- User execution showed that the preceding verifier version failed PowerShell parsing before it could touch any ZIP. No ZIP or sidecar was modified by that failed verifier attempt.
+- Replaced the verifier with a fully ASCII Windows PowerShell 5.1 implementation and corrected its pinned package records. Final commit in `NullaLabs/NullaLabs`: `7851661e54f2fd307333d0db7fd61d57b23ef131`; file blob: `5dbf021faa5c1c3a78693884f107ac43eddcb329`.
+- `BACKUP_EXPORT.md` now points to the immutable final script URL and provides a PowerShell parser preflight command.
+- This final verifier has not yet been executed. The generated ZIPs remain awaiting independent validation.
