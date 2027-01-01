@@ -99,3 +99,14 @@ Workflow status refers to the exact commits shown, not automatically to later do
 - A cross-repository SHA comparison found that two initial copies of `PUBLIC_REPO_RECOVERY_MANIFEST.json` listed only three repositories, while two copies listed all four.
 - Replaced the incomplete manifest and mismatched export instructions with the canonical copies from the complete four-repository package.
 - No application source, binary assets, recovery refs or local audit history were changed by this correction.
+
+
+## 2027-01-01 — PowerShell backup export: archive extension compatibility fix
+
+- User-executed export reached the KAPTURA mirror clone and exported the exact `main` tree at `ecfe36b974028f2eec9bd1972ecb216b70802555`, then stopped at compression.
+- The failure was caused by the temporary destination name ending in `.partial`. Windows PowerShell `Compress-Archive` requires the destination filename to use the `.zip` extension; the command rejected the path before a valid archive was created.
+- The export process aborted on KAPTURA. It did not proceed to FONTS-FORGE, the NullaLabs profile repository, or RYODAN. No ZIP or SHA-256 sidecar was produced by this failed attempt.
+- Corrected the shared exporter to use a temporary filename ending in `.partial.zip`, preserving the existing safety sequence: refuse collisions, compress to a temporary file, check that the file exists, then move it to the final timestamped `.zip` name. Failure cleanup remains limited to that temporary file.
+- The same corrected exporter is replicated across all four repositories. This is a source/documentation correction only; it does not alter source snapshots, Git history, recovery refs, or prior backups.
+- The corrected PowerShell script has not yet been executed on the Windows workstation. The four full ZIPs remain pending until the user reruns the refreshed script and verifies each SHA-256 sidecar.
+- No workflow was manually dispatched, no runner was started, and no deployment or release was initiated.
