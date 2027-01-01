@@ -3,13 +3,13 @@
 > **CHRONO Capture Studio v3.3 · Real In-Browser Transcoding, BG Studio 2K (BiRefNet HR + Depth Anything V2 3D Bokeh + RVM CUDA), HEVC 10-bit NVENC (`:3370`), Anti-Plastic Super-Resolution & Forensic Optical Inspector**
 
 [![Live Demo](https://img.shields.io/badge/Demo%20en%20Vivo-Abrir%20Studio-00f0ff?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nullalabs.github.io/KAPTURA-by-Ethernium/)
-[![Zero-Cost](https://img.shields.io/badge/Privacy-100%25%20Local--First-green?style=for-the-badge)](https://nullalabs.github.io/KAPTURA-by-Ethernium/)
+[![Local Processing](https://img.shields.io/badge/Processing-Local--First-green?style=for-the-badge)](docs/GETTING_STARTED.md)
 [![Benchmark Proof](https://img.shields.io/badge/Verified-Ground--Truth%20Benchmark-00ff9d?style=for-the-badge)](BENCHMARK_PROOF.md)
 
 **Start here:** [Primeros pasos (ES)](docs/GETTING_STARTED.md) · [Getting Started (EN)](docs/GETTING_STARTED.en.md) · [Benchmark evidence](BENCHMARK_PROOF.md) · [Launch kit](LAUNCH_KIT.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 
-KAPTURA captura pantalla o pestañas (hasta 4K/120 FPS solicitados con `MediaRecorder`) y combina un estudio **Zero-Install en el navegador** con un **GPU Daemon local opcional (`127.0.0.1:3370`)**. Todo ocurre de forma local, sin nubes ni telemetría externa, verificando cada píxel, FPS, deriva temporal y pista de audio en tiempo real.
+KAPTURA captura pantalla o pestañas (hasta 4K/120 FPS solicitados con `MediaRecorder`) y combina un estudio **Zero-Install en el navegador** con un **GPU Daemon local opcional (`127.0.0.1:3370`)**. El procesamiento de medios se realiza en el navegador o en el daemon local opcional; no requiere subir los archivos multimedia a un servicio de procesamiento en la nube. El inspector expone métricas de imagen, temporización y audio según la ruta de procesamiento utilizada.
 
 La resolución, frecuencia y códec efectivos dependen del navegador, el sistema y la fuente. Cuando una capacidad o binario local no existe (p. ej. `realesrgan-ncnn-vulkan` o `rife-ncnn-vulkan`), KAPTURA lo reporta con transparencia: usa su motor matemático en navegador o entrega el master intacto junto al comando firmado.
 
@@ -32,7 +32,7 @@ Mientras herramientas convencionales se limitan a grabar, recodificar o escalar 
 | Capacidad Verificada | OBS Studio | Screenity | Video2X | KAPTURA + UPSKALETOR |
 | :--- | :---: | :---: | :---: | :---: |
 | **Zero-Install en navegador (GitHub Pages)** | ❌ | ⚠️ Extensión | ❌ | ✅ Studio completo |
-| **Captura GPU directa a disco sin límite RAM** | ✅ | ⚠️ RAM navegador | ❌ | ✅ WebSocket `:3370` + NVENC |
+| **Captura GPU transmitida a disco** | ✅ | ⚠️ RAM navegador | ❌ | ✅ WebSocket `:3370` + NVENC |
 | **GIF89a propio (Median-Cut + Floyd-Steinberg + LZW)** | ❌ | ⚠️ Básico | ❌ | ✅ Sub-rect delta `< 14.8 MB` |
 | **Compresor por presupuesto MB + Vectorizador SVG** | ❌ | ❌ | ❌ | ✅ Nativo (`<path>` / SMIL) |
 | **BG Studio (BiRefNet 1024px + RVM CUDA + WebM/ProRes Alpha)** | ❌ | ❌ | ❌ | ✅ Local GPU + Chroma WebGL |
