@@ -43,3 +43,12 @@ Append-only operational record. New findings and actions are appended chronologi
 - The run stopped at the first repository (KAPTURA); the other three exports were not started. No ZIP or SHA-256 sidecar was produced by this attempt.
 - Corrected the shared exporter to use `.partial.zip` for the temporary archive while retaining collision refusal, post-compression file-existence checking, final rename, and cleanup limited to the temporary artifact.
 - The correction is source-committed but still requires a fresh execution on the user's Windows workstation. No ZIP is claimed as generated or verified.
+
+## 2027-01-01 — Full ZIP backup generated
+
+- The user executed the corrected exporter on Windows. The console reported `Verified ZIP` and a SHA-256 sidecar for this repository.
+- Filename: `KAPTURA-by-Ethernium_PUBLIC_FULL_BACKUP_20270101T133132Z.zip`.
+- Captured `main` commit: `a90c5646dc7e2d263177acc1d2529893110a3cd0`.
+- Recovery branch `backup/pre-consolidation-2027-01-01/main` passed the exporter's expected-SHA check at `0eb5bbc6ea9006f4bd2109e8383fb887a7502e2b`.
+- Reported SHA-256: `cb34a023e73b5e2875bd08e47ea8dec0e376372e62323673dbfa64e57bd88105`.
+- Local creation is recorded from the user's PowerShell transcript. Independent archive opening, sidecar comparison and mirror/tree inspection remain pending.
