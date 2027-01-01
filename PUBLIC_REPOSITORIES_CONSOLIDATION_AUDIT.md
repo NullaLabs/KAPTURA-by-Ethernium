@@ -110,3 +110,15 @@ Workflow status refers to the exact commits shown, not automatically to later do
 - The same corrected exporter is replicated across all four repositories. This is a source/documentation correction only; it does not alter source snapshots, Git history, recovery refs, or prior backups.
 - The corrected PowerShell script has not yet been executed on the Windows workstation. The four full ZIPs remain pending until the user reruns the refreshed script and verifies each SHA-256 sidecar.
 - No workflow was manually dispatched, no runner was started, and no deployment or release was initiated.
+
+## 2027-01-01 — Full ZIP export completed — four repository packages
+
+- The user executed the corrected `BACKUP_EXPORT.ps1` on the Windows workstation. The console transcript reached the `Verified ZIP` message for all four repositories and the final `All four timestamped full backups were created` message.
+- The exporter cloned each repository as a bare mirror, exported the stated exact `main` commit, and passed the script's pre-package recovery-branch SHA comparison for each repository.
+- ZIP filenames, captured commits, recovery anchors and SHA-256 values reported by the local PowerShell execution:
+  - `KAPTURA-by-Ethernium_PUBLIC_FULL_BACKUP_20270101T133132Z.zip` — main `a90c5646dc7e2d263177acc1d2529893110a3cd0`; recovery `0eb5bbc6ea9006f4bd2109e8383fb887a7502e2b`; SHA-256 `cb34a023e73b5e2875bd08e47ea8dec0e376372e62323673dbfa64e57bd88105`.
+  - `FONTS-FORGE-by-Ethernium_PUBLIC_FULL_BACKUP_20270101T133132Z.zip` — main `d27de7a83c7cd6db9d4c6215596312e55514d3cf`; recovery `396fd58d545a5fbc0848bf2973ed33aa0240b48e`; SHA-256 `0e10de7c3bbc8e39492894ca74a067b0d52c73bfb94bf38ebf2e0be3bb225239`.
+  - `NullaLabs_PUBLIC_FULL_BACKUP_20270101T133132Z.zip` — main `a77a97b23b7d485546cd1ab092a7f4ec4c2b8fa6`; recovery `c013c7909111e406259357eb73dd026a8d8aaec6`; SHA-256 `c72bc0304bb8e3698e76804d5e905009dc457bcd03ebda8db5a5f01843090d64`.
+  - `RYODAN-ART-CONTEST_PUBLIC_FULL_BACKUP_20270101T133132Z.zip` — main `3c061e1f52ad4539ae00e03c85acacbac34611a0`; recovery `424f133be3624d94196fa53f166f40a2df048ea6`; SHA-256 `912400af7119625a7e876a0ec58450bd8653940ce9c6642ec0452282f3d6cf0d`.
+- The command output is execution evidence supplied by the user. ZIP open/extraction, sidecar comparison, and independent Git mirror/tree inspection remain a separate verification stage and are not yet claimed complete.
+- The ZIPs were created locally; this audit records their names and hashes but does not claim that the ZIP binaries were uploaded to GitHub. No prior ZIP was overwritten.
