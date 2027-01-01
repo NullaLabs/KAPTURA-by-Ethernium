@@ -85,3 +85,10 @@ Workflow status refers to the exact commits shown, not automatically to later do
 - For Fonts Forge, perform a clean checkout package build, font QA and verify source-distribution contents; preserve the custom license until a deliberate legal decision is made.
 - For RYODAN, install dependencies on a clean machine, run capture helpers, validate FFmpeg/NVENC, compare produced media hashes and complete artwork/audio/vendor rights review before any OS license is considered.
 - Perform a cross-repository secret/license/reference scan and continue appending findings here and to each local audit.
+
+
+## 2027-01-01 — ZIP exporter integrity hardening
+
+- Hardened `BACKUP_EXPORT.ps1` to write each archive to a `.partial` path first, verify that the file exists, then move it into its final timestamped name.
+- The exporter now refuses to overwrite existing ZIPs, SHA-256 sidecars or stale partial files. A compression failure removes only the newly created partial output; it does not alter an earlier backup.
+- This is a source-level hardening change. The PowerShell export script has not yet been executed in this session, and no repository ZIP has been generated.
