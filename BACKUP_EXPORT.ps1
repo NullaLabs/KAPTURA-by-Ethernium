@@ -48,8 +48,9 @@ try {
         $SnapshotArchive = Join-Path $TempRoot ($Name + "-main-snapshot.zip")
         $ZipPath = Join-Path $OutputRoot ($Name + "_PUBLIC_FULL_BACKUP_" + $RunStamp + ".zip")
 
-        if (Test-Path -LiteralPath $ZipPath) {
-            throw "Refusing to overwrite an existing backup: $ZipPath"
+        $PartialZip = $ZipPath + ".partial"
+        if ((Test-Path -LiteralPath $ZipPath) -or (Test-Path -LiteralPath ($ZipPath + ".sha256")) -or (Test-Path -LiteralPath $PartialZip)) {
+            throw "Refusing to overwrite an existing backup or partial export: $ZipPath"
         }
 
         Write-Host "[$FullName] Cloning all Git refs..."
@@ -124,7 +125,19 @@ No GitHub workflows, runners, releases, or deployments are started by this backu
 "@ | Set-Content -LiteralPath (Join-Path $PackageRoot "BACKUP_README.txt") -Encoding UTF8
 
         Write-Host "[$FullName] Creating ZIP..."
-        Compress-Archive -Path (Join-Path $PackageRoot "*") -DestinationPath $ZipPath -CompressionLevel Optimal
+        try {
+            Compress-Archive -Path (Join-Path $PackageRoot "*") -DestinationPath $PartialZip -CompressionLevel Optimal
+            if (-not (Test-Path -LiteralPath $PartialZip -PathType Leaf)) {
+                throw "ZIP compression did not produce an output file for $FullName"
+            }
+            Move-Item -LiteralPath $PartialZip -Destination $ZipPath
+        }
+        catch {
+            if (Test-Path -LiteralPath $PartialZip) {
+                Remove-Item -LiteralPath $PartialZip -Force
+            }
+            throw
+        }
         $Hash = (Get-FileHash -LiteralPath $ZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
         "$Hash  $(Split-Path -Leaf $ZipPath)" | Set-Content -LiteralPath ($ZipPath + ".sha256") -Encoding ASCII
         Write-Host "[$FullName] Verified ZIP: $ZipPath"
