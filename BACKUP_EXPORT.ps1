@@ -48,7 +48,7 @@ try {
         $SnapshotArchive = Join-Path $TempRoot ($Name + "-main-snapshot.zip")
         $ZipPath = Join-Path $OutputRoot ($Name + "_PUBLIC_FULL_BACKUP_" + $RunStamp + ".zip")
 
-        $PartialZip = $ZipPath + ".partial"
+        $PartialZip = $ZipPath + ".partial.zip"
         if ((Test-Path -LiteralPath $ZipPath) -or (Test-Path -LiteralPath ($ZipPath + ".sha256")) -or (Test-Path -LiteralPath $PartialZip)) {
             throw "Refusing to overwrite an existing backup or partial export: $ZipPath"
         }
