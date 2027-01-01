@@ -59,3 +59,10 @@ Append-only operational record. New findings and actions are appended chronologi
 - It checks expected SHA-256 values against sidecars and recomputed hashes, validates package manifests and archive entries, checks captured `main` and recovery refs, runs `git fsck --full`, and compares extracted source snapshot files with the Git blob SHAs from the captured main tree.
 - Verifier source is pinned to commit `6ecd0faec2a4cbddb0130bbe55c3b00744a4a873`; usage instructions are recorded in `NullaLabs/NullaLabs/BACKUP_EXPORT.md`.
 - The verifier is specific to the `20270101T133132Z` package set and has not yet been executed. Independent ZIP validation remains pending.
+
+## 2027-01-01 — Verification script compatibility correction
+
+- A source review found that an intermediate edit to `BACKUP_VERIFY.ps1` had left duplicated/incomplete text. That intermediate script was not executed.
+- Replaced the verifier in full with a clean Windows PowerShell 5.1-compatible implementation, pinned to immutable source commit `e3606a3882039a705700d58d69cbda14ce8bb120` in `NullaLabs/NullaLabs`.
+- The final verifier checks archive SHA-256, package structure and manifest, mirror refs, `git fsck`, and each source file's Git blob SHA against the captured `main` tree.
+- The final verifier has not yet been executed; independent validation of the four ZIPs remains pending.
