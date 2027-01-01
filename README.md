@@ -1,13 +1,27 @@
-# 📹 KAPTURA by Synkron
+# KAPTURA by Ethernium
 
-> **CHRONO Capture Studio v3.3 · Real In-Browser Transcoding, BG Studio 2K (BiRefNet HR + Depth Anything V2 3D Bokeh + RVM CUDA), HEVC 10-bit NVENC (`:3370`), Anti-Plastic Super-Resolution & Forensic Optical Inspector**
+> **Local-first media capture, conversion and optical inspection studio**
 
 [![Live Demo](https://img.shields.io/badge/Demo%20en%20Vivo-Abrir%20Studio-00f0ff?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nullalabs.github.io/KAPTURA-by-Ethernium/)
 [![Local Processing](https://img.shields.io/badge/Processing-Local--First-green?style=for-the-badge)](docs/GETTING_STARTED.md)
 [![Benchmark Proof](https://img.shields.io/badge/Verified-Ground--Truth%20Benchmark-00ff9d?style=for-the-badge)](BENCHMARK_PROOF.md)
 
-**Start here:** [Primeros pasos (ES)](docs/GETTING_STARTED.md) · [Getting Started (EN)](docs/GETTING_STARTED.en.md) · [Benchmark evidence](BENCHMARK_PROOF.md) · [Launch kit](LAUNCH_KIT.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+**Start here:** [Primeros pasos (ES)](docs/GETTING_STARTED.md) · [Getting Started (EN)](docs/GETTING_STARTED.en.md) · [Live Studio](https://nullalabs.github.io/KAPTURA-by-Ethernium/) · [Contributing](CONTRIBUTING.md)
 
+**Contents:** [What it does](#what-kaptura-does) · [Choose a workflow](#choose-your-workflow) · [Visual showcase](#-visual-showcase--launch-kit) · [Capabilities](#-por-qué-trasciende-inspección-forense--pipeline-unificado) · [Benchmarks](#-prueba-empírica-reproducible-benchmark_proofmd) · [Local setup](#desarrollo-ejecución-local-y-verificación)
+
+## What KAPTURA does
+
+KAPTURA is a media workspace for capturing screens or tabs, converting and compressing media, creating GIF/SVG outputs, and inspecting visual differences. It combines a browser-based studio with an optional local GPU daemon. It is designed for people who want a practical media workflow without sending source media to a cloud-processing service.
+
+## Choose your workflow
+
+| Goal | Start here | What you need |
+| :--- | :--- | :--- |
+| Try the studio | [Open the live studio](https://nullalabs.github.io/KAPTURA-by-Ethernium/) | A modern browser; supported capture and codec features vary by browser and OS |
+| Run the browser studio locally | [Getting Started](docs/GETTING_STARTED.md) | Python or Node.js static server |
+| Use local GPU and disk-streaming features | [Local setup guide](docs/GETTING_STARTED.md) | Node.js and the optional local daemon; neural tools are optional |
+| Understand measured output | [Benchmark evidence](BENCHMARK_PROOF.md) | Read the test conditions and hardware notes |
 
 KAPTURA captura pantalla o pestañas (hasta 4K/120 FPS solicitados con `MediaRecorder`) y combina un estudio **Zero-Install en el navegador** con un **GPU Daemon local opcional (`127.0.0.1:3370`)**. El procesamiento de medios se realiza en el navegador o en el daemon local opcional; no requiere subir los archivos multimedia a un servicio de procesamiento en la nube. El inspector expone métricas de imagen, temporización y audio según la ruta de procesamiento utilizada.
 
@@ -117,7 +131,7 @@ fonts/ orbitron.woff2 · firacode.woff2 · inter.woff2  (subset latin, ~96 KB)
 
 ---
 
-## 🚀 Uso rápido y verificación
+## Desarrollo, ejecución local y verificación
 
 1. **Con GPU Daemon local (recomendado):** ejecuta `npm run daemon` (o `KAPTURA.cmd` en Windows) y abre `http://127.0.0.1:3370/`.
 2. **Solo navegador estático:** `python -m http.server` (o `npm run serve`) y abre `http://localhost:8000/`.
