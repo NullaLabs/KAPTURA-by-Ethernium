@@ -52,3 +52,10 @@ Append-only operational record. New findings and actions are appended chronologi
 - Recovery branch `backup/pre-consolidation-2027-01-01/main` passed the exporter's expected-SHA check at `0eb5bbc6ea9006f4bd2109e8383fb887a7502e2b`.
 - Reported SHA-256: `cb34a023e73b5e2875bd08e47ea8dec0e376372e62323673dbfa64e57bd88105`.
 - Local creation is recorded from the user's PowerShell transcript. Independent archive opening, sidecar comparison and mirror/tree inspection remain pending.
+
+## 2027-01-01 — Independent ZIP verification utility added
+
+- A read-only verifier for the four full ZIP packages was added to `NullaLabs/NullaLabs` as `BACKUP_VERIFY.ps1`.
+- It checks expected SHA-256 values against sidecars and recomputed hashes, validates package manifests and archive entries, checks captured `main` and recovery refs, runs `git fsck --full`, and compares extracted source snapshot files with the Git blob SHAs from the captured main tree.
+- Verifier source is pinned to commit `6ecd0faec2a4cbddb0130bbe55c3b00744a4a873`; usage instructions are recorded in `NullaLabs/NullaLabs/BACKUP_EXPORT.md`.
+- The verifier is specific to the `20270101T133132Z` package set and has not yet been executed. Independent ZIP validation remains pending.
