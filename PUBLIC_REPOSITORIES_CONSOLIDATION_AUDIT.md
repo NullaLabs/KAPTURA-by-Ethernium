@@ -122,3 +122,11 @@ Workflow status refers to the exact commits shown, not automatically to later do
   - `RYODAN-ART-CONTEST_PUBLIC_FULL_BACKUP_20270101T133132Z.zip` — main `3c061e1f52ad4539ae00e03c85acacbac34611a0`; recovery `424f133be3624d94196fa53f166f40a2df048ea6`; SHA-256 `912400af7119625a7e876a0ec58450bd8653940ce9c6642ec0452282f3d6cf0d`.
 - The command output is execution evidence supplied by the user. ZIP open/extraction, sidecar comparison, and independent Git mirror/tree inspection remain a separate verification stage and are not yet claimed complete.
 - The ZIPs were created locally; this audit records their names and hashes but does not claim that the ZIP binaries were uploaded to GitHub. No prior ZIP was overwritten.
+
+## 2027-01-01 — Independent ZIP verification tooling added
+
+- Added a read-only `BACKUP_VERIFY.ps1` utility to the `NullaLabs/NullaLabs` repository for the four ZIP packages reported generated at `20270101T133132Z`.
+- The utility verifies each expected ZIP hash against its sidecar and recomputed SHA-256, checks required ZIP entries and package manifests, checks captured `main` and recovery refs, runs `git fsck --full`, and compares every extracted source-snapshot file's Git blob SHA against the captured main tree.
+- Immutable verifier source commit: `6ecd0faec2a4cbddb0130bbe55c3b00744a4a873`. Instructions are in `BACKUP_EXPORT.md` in the `NullaLabs/NullaLabs` repository.
+- The verifier is specific to this export run. It creates a temporary extraction workspace and removes only that workspace; it does not modify ZIPs or sidecars.
+- The verifier has not yet been executed. Independent ZIP integrity and content validation therefore remains pending.
