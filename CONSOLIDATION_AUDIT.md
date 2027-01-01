@@ -35,3 +35,11 @@ Append-only operational record. New findings and actions are appended chronologi
 - Review the full public README claims against benchmark artifacts and actual runtime capability boundaries.
 - Add/verify contribution and security policies where appropriate.
 - Decide whether the repository slug should be renamed only after all inbound links and deployment settings are inventoried.
+
+
+## 2027-01-01 — PowerShell backup export correction
+
+- The user ran the committed full-backup exporter on Windows. KAPTURA mirror cloning and exact `main` tree export completed, but `Compress-Archive` rejected the temporary destination because its filename ended in `.partial` rather than `.zip`.
+- The run stopped at the first repository (KAPTURA); the other three exports were not started. No ZIP or SHA-256 sidecar was produced by this attempt.
+- Corrected the shared exporter to use `.partial.zip` for the temporary archive while retaining collision refusal, post-compression file-existence checking, final rename, and cleanup limited to the temporary artifact.
+- The correction is source-committed but still requires a fresh execution on the user's Windows workstation. No ZIP is claimed as generated or verified.
