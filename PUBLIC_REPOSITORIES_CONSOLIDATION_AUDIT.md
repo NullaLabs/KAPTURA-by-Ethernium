@@ -92,3 +92,10 @@ Workflow status refers to the exact commits shown, not automatically to later do
 - Hardened `BACKUP_EXPORT.ps1` to write each archive to a `.partial` path first, verify that the file exists, then move it into its final timestamped name.
 - The exporter now refuses to overwrite existing ZIPs, SHA-256 sidecars or stale partial files. A compression failure removes only the newly created partial output; it does not alter an earlier backup.
 - This is a source-level hardening change. The PowerShell export script has not yet been executed in this session, and no repository ZIP has been generated.
+
+
+## 2027-01-01 — Cross-repository manifest consistency correction
+
+- A cross-repository SHA comparison found that two initial copies of `PUBLIC_REPO_RECOVERY_MANIFEST.json` listed only three repositories, while two copies listed all four.
+- Replaced the incomplete manifest and mismatched export instructions with the canonical copies from the complete four-repository package.
+- No application source, binary assets, recovery refs or local audit history were changed by this correction.
