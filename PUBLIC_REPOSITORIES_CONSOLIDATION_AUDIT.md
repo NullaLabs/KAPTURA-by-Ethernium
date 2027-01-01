@@ -1,0 +1,87 @@
+# NullaLabs Public Repositories — Consolidation Audit
+
+Append-only cross-repository operational audit. This preserves decisions, reasons, recovery references, validation evidence and remaining limitations. It is not a release/version history. New events must be appended chronologically; never rewrite prior entries.
+
+## Governance and execution rules
+
+- Scope: the four public repositories listed in `PUBLIC_REPO_RECOVERY_MANIFEST.json`, owned by `NullaLabs`.
+- Default branch remains `main`; changes use normal fast-forward commits with expected-head checks.
+- Before first consolidation changes, a recovery branch `backup/pre-consolidation-2027-01-01/main` was created from the exact pre-change main SHA in each repository.
+- No force push, branch deletion, tag deletion, repository rename, release publication, workflow dispatch or runner execution was performed.
+- Files and binary assets are not discarded merely because they look duplicated. Exact blob identity, path use and runtime references determine whether an item is a duplicate, alias, source, deployed copy or historical artifact.
+- Any content removed from an active root remains recoverable from an exact recovery branch and/or a documented archive path.
+- License and authorship terms must be explicit. Public visibility does not automatically make a repository Open Source.
+- Each repository carries this full cross-repository audit, a recovery manifest, and a local `CONSOLIDATION_AUDIT.md`. Each backup ZIP is designed to include these files plus a complete Git mirror.
+
+## Initial recovery anchors and consolidation checkpoints
+
+| Repository | Recovery branch | Exact pre-change SHA | Consolidation checkpoint before shared backup metadata |
+|---|---|---|---|
+| `KAPTURA-by-Ethernium` | `backup/pre-consolidation-2027-01-01/main` | `0eb5bbc6ea9006f4bd2109e8383fb887a7502e2b` | `4077860931e2401e899cd6d27f55923970d17352` |
+| `FONTS-FORGE-by-Ethernium` | `backup/pre-consolidation-2027-01-01/main` | `396fd58d545a5fbc0848bf2973ed33aa0240b48e` | `74ba9b7e010542205cd587321efc05ec8dae4330` |
+| `NullaLabs` | `backup/pre-consolidation-2027-01-01/main` | `c013c7909111e406259357eb73dd026a8d8aaec6` | `5fc6572466755830d97900ca933b59d55fdaa166` |
+| `RYODAN-ART-CONTEST` | `backup/pre-consolidation-2027-01-01/main` | `424f133be3624d94196fa53f166f40a2df048ea6` | `96f23dbdb18d61c8ab41f588ddc2f472ff7c8e72` |
+
+The recovery branches were queried after creation and their commit SHAs matched the corresponding exact source SHAs above.
+
+## Repository findings and actions
+
+### KAPTURA by Synkron
+- Repository identity in README was updated from “KAPTURA by Ethernium” to “KAPTURA by Synkron”.
+- GitHub repository slug remains `KAPTURA-by-Ethernium` to preserve existing URLs, Pages references, package metadata and integrations until a separate migration review.
+- Added a local consolidation audit. Existing application structure (CSS, fonts, icons, JS, daemon, docs, scripts and tests) was already comparatively organized; no application source or assets were changed.
+- Baseline CI and Pages workflows were inspected; CI and Pages on the baseline commit had succeeded.
+- The README-only change did not fall within the inspected Pages workflow path filter. CI on the consolidation commit succeeded.
+
+### Fonts Forge by Ethernium
+- Baseline root contained two historical backup trees (approximately 47.8 MB combined) and an orphan Git submodule pointer `_clean_deploy` without a `.gitmodules` file.
+- Those two backup trees and the orphan gitlink were removed from active `main` only after the complete baseline was anchored in the recovery branch.
+- The README incorrectly displayed an MIT badge and claimed an MIT license while `LICENSE.txt` and `pyproject.toml` used custom restrictive Ethernium Sym terms. The README now explicitly says the repository is not MIT and not an OSI-approved Open Source project.
+- A later cleanup moved the legacy creator/distribution directories out of the active root. Nineteen non-identical or unique legacy files were retained under `archive/legacy-font-creator/` and `archive/legacy-font-distribution/` using their existing Git blob SHAs. Files with identical blob SHAs remain at canonical active paths; all original layout/content is recoverable from the recovery branch.
+- Added `ASSET_CATALOG.md` and replaced the placeholder roadmap with an explicit, non-committal backlog.
+- Quality CI on both consolidation checkpoints succeeded. The complete clean-checkout package test/build should still be repeated locally before a public release is claimed.
+
+### NullaLabs public profile
+- The profile README's KAPTURA heading now identifies KAPTURA by Synkron.
+- Added `ASSET_CATALOG.md` to classify public identity assets, project visuals, scientific demo, maintenance scripts and known byte-identical aliases.
+- Duplicate public paths were not removed because they may be stable README or external links.
+- `update_companion.py` remains at its current root path because the scheduled companion telemetry workflow calls that exact path.
+- Profile-contract CI and the automatically triggered companion telemetry workflow completed successfully on the consolidation checkpoint. The telemetry workflow was not manually dispatched.
+
+### RYODAN // SPACE MAVE
+- The repository contained machine-specific local paths and relied on an external Puppeteer installation outside the repository. The local server also bound to all interfaces and enabled wildcard CORS although the studio serves same-origin assets.
+- Capture/render helpers were refactored to use `puppeteer-core`, browser/FFmpeg environment variables, project-relative paths and a local export directory. A root `package.json` pins the development dependency and defines tool commands.
+- `audio/ffmpeg_path.json` no longer reveals the local machine path. The local web server now resolves its web root relative to the repository, binds to loopback by default and does not emit wildcard CORS headers.
+- Added `LOCAL_TOOLING.md`, `ASSET_CATALOG.md`, `RIGHTS_AND_ATTRIBUTION.md` and local/cross-repository audit files. Creative layers, audio, variants, previews and exports were not deleted or renamed.
+- No repository license was present. The repository remains `UNLICENSED` in package metadata and must not be advertised as Open Source until rights for artwork, audio, contest terms and vendored third-party code are resolved.
+- Node syntax checks passed for the three refactored CommonJS helpers. Python syntax parsing and a loopback bind/close smoke test passed for the local server implementation.
+- GitHub Pages deployment was automatically triggered by the push and a run on the tooling commit succeeded. This was a GitHub push-triggered workflow, not a manual dispatch.
+- Browser capture, full GPU rendering, FFmpeg/NVENC output verification and clean-machine reproducibility remain unverified.
+
+## Automated validation evidence observed
+
+| Repository | Workflow / check | Run | Commit checked | Result |
+|---|---|---:|---|---|
+| KAPTURA | CI | `53140108424` | `4077860931e2401e899cd6d27f55923970d17352` | SUCCESS |
+| Fonts Forge | quality | `53140724458` | `74ba9b7e010542205cd587321efc05ec8dae4330` | SUCCESS |
+| NullaLabs profile | profile-contract | `53140168732` | `5fc6572466755830d97900ca933b59d55fdaa166` | SUCCESS |
+| NullaLabs profile | companion telemetry (push-triggered) | `53140168759` | `5fc6572466755830d97900ca933b59d55fdaa166` | SUCCESS |
+| RYODAN | Pages build and deployment (push-triggered) | `53140420993` | `0f356c423d95f9c44b26f5b77fd4e8149afc10da` | SUCCESS |
+
+Workflow status refers to the exact commits shown, not automatically to later documentation-only commits. No manual workflow or runner dispatch was performed.
+
+## ZIP and recovery policy
+
+- The intended ZIP is a full checkpoint package, not a reduced source-only export.
+- Each ZIP must contain: the `main` source snapshot; a bare Git mirror with all branches/tags/history (including the recovery branch); `PUBLIC_REPOSITORIES_CONSOLIDATION_AUDIT.md`; `PUBLIC_REPO_RECOVERY_MANIFEST.json`; the repository-specific `CONSOLIDATION_AUDIT.md`; `ASSET_CATALOG.md`; and `BACKUP_EXPORT.md`.
+- A SHA-256 sidecar must be created for every ZIP.
+- `BACKUP_EXPORT.ps1` performs read-only clone/archive operations and creates one timestamped ZIP per public repository. It does not push, delete, dispatch workflows or deploy.
+- Actual full ZIP files were not generated in this session: the connected GitHub file/tree interface did not provide a complete binary repository archive download, and direct container network access to GitHub was unavailable. Do not label branch snapshots as ZIP files. Run the committed export script from a machine with Git, PowerShell and network access to produce verifiable ZIPs.
+
+## Remaining work
+
+- Re-run/verify CI for commits created after the checkpoints above when their corresponding workflows trigger.
+- Validate KAPTURA full product claims against evidence, review installation/security/community documents and assess whether the GitHub slug can be migrated safely.
+- For Fonts Forge, perform a clean checkout package build, font QA and verify source-distribution contents; preserve the custom license until a deliberate legal decision is made.
+- For RYODAN, install dependencies on a clean machine, run capture helpers, validate FFmpeg/NVENC, compare produced media hashes and complete artwork/audio/vendor rights review before any OS license is considered.
+- Perform a cross-repository secret/license/reference scan and continue appending findings here and to each local audit.

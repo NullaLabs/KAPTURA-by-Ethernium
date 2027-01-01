@@ -1,0 +1,58 @@
+{
+  "schema": "nullalabs.public-repository-recovery/v1",
+  "created_at_utc": "2027-01-01",
+  "owner": "NullaLabs",
+  "policy": {
+    "default_branch": "main",
+    "recovery_branch": "backup/pre-consolidation-2027-01-01/main",
+    "exact_pre_change_commit_anchors": true,
+    "no_force_push": true,
+    "no_manual_workflow_dispatch": true,
+    "no_manual_deployment": true,
+    "audit_mode": "append-only chronological; not release-versioned",
+    "zip_contents": [
+      "main source snapshot",
+      "complete bare Git mirror with all refs/history",
+      "PUBLIC_REPOSITORIES_CONSOLIDATION_AUDIT.md",
+      "PUBLIC_REPO_RECOVERY_MANIFEST.json",
+      "CONSOLIDATION_AUDIT.md",
+      "ASSET_CATALOG.md",
+      "BACKUP_EXPORT.md",
+      "SHA-256 sidecar"
+    ]
+  },
+  "repositories": [
+    {
+      "full_name": "NullaLabs/KAPTURA-by-Ethernium",
+      "default_branch": "main",
+      "recovery_branch": "backup/pre-consolidation-2027-01-01/main",
+      "recovery_commit_sha": "0eb5bbc6ea9006f4bd2109e8383fb887a7502e2b",
+      "consolidation_checkpoint_before_shared_backup_metadata": "4077860931e2401e899cd6d27f55923970d17352",
+      "recovery_branch_sha_verified": true
+    },
+    {
+      "full_name": "NullaLabs/FONTS-FORGE-by-Ethernium",
+      "default_branch": "main",
+      "recovery_branch": "backup/pre-consolidation-2027-01-01/main",
+      "recovery_commit_sha": "396fd58d545a5fbc0848bf2973ed33aa0240b48e",
+      "consolidation_checkpoint_before_shared_backup_metadata": "74ba9b7e010542205cd587321efc05ec8dae4330",
+      "recovery_branch_sha_verified": true
+    },
+    {
+      "full_name": "NullaLabs/NullaLabs",
+      "default_branch": "main",
+      "recovery_branch": "backup/pre-consolidation-2027-01-01/main",
+      "recovery_commit_sha": "c013c7909111e406259357eb73dd026a8d8aaec6",
+      "consolidation_checkpoint_before_shared_backup_metadata": "5fc6572466755830d97900ca933b59d55fdaa166",
+      "recovery_branch_sha_verified": true
+    },
+    {
+      "full_name": "NullaLabs/RYODAN-ART-CONTEST",
+      "default_branch": "main",
+      "recovery_branch": "backup/pre-consolidation-2027-01-01/main",
+      "recovery_commit_sha": "424f133be3624d94196fa53f166f40a2df048ea6",
+      "consolidation_checkpoint_before_shared_backup_metadata": "96f23dbdb18d61c8ab41f588ddc2f472ff7c8e72",
+      "recovery_branch_sha_verified": true
+    }
+  ]
+}
