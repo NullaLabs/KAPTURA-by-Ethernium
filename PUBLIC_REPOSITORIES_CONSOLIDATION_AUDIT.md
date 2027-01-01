@@ -130,3 +130,10 @@ Workflow status refers to the exact commits shown, not automatically to later do
 - Immutable verifier source commit: `6ecd0faec2a4cbddb0130bbe55c3b00744a4a873`. Instructions are in `BACKUP_EXPORT.md` in the `NullaLabs/NullaLabs` repository.
 - The verifier is specific to this export run. It creates a temporary extraction workspace and removes only that workspace; it does not modify ZIPs or sidecars.
 - The verifier has not yet been executed. Independent ZIP integrity and content validation therefore remains pending.
+
+## 2027-01-01 — Independent verifier source corrected before execution
+
+- A source review caught a duplicated/incomplete block in an intermediate `BACKUP_VERIFY.ps1` edit. That intermediate verifier was not executed.
+- Replaced the verifier in full with a clean Windows PowerShell 5.1-compatible implementation. The final source is in `NullaLabs/NullaLabs` at immutable commit `e3606a3882039a705700d58d69cbda14ce8bb120`; the central `BACKUP_EXPORT.md` download instruction points to that commit.
+- The final script checks SHA-256, ZIP structure, manifest, mirror refs, `git fsck`, and compares the Git blob hash of every source-snapshot file with the captured `main` tree.
+- The final verifier is not yet executed. Do not treat the ZIPs as independently validated until it completes successfully.
