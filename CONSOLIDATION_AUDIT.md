@@ -66,3 +66,11 @@ Append-only operational record. New findings and actions are appended chronologi
 - Replaced the verifier in full with a clean Windows PowerShell 5.1-compatible implementation, pinned to immutable source commit `e3606a3882039a705700d58d69cbda14ce8bb120` in `NullaLabs/NullaLabs`.
 - The final verifier checks archive SHA-256, package structure and manifest, mirror refs, `git fsck`, and each source file's Git blob SHA against the captured `main` tree.
 - The final verifier has not yet been executed; independent validation of the four ZIPs remains pending.
+
+## 2027-01-01 — Verifier replaced after Windows PowerShell parse failure
+
+- The user reported that the preceding verifier failed Windows PowerShell parsing before any ZIP verification began. No ZIP or sidecar was modified by that failed invocation.
+- Replaced the verifier with a fully ASCII Windows PowerShell 5.1 implementation in `NullaLabs/NullaLabs`.
+- Final verifier commit: `7851661e54f2fd307333d0db7fd61d57b23ef131`; file blob: `5dbf021faa5c1c3a78693884f107ac43eddcb329`.
+- Updated central `BACKUP_EXPORT.md` with the immutable URL and a parser preflight command.
+- The replacement verifier has not yet been executed. Independent ZIP validation remains pending.
